@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S-labo水平思考クイズ</title>
+<meta name="description" content="本棚から一冊を選んで、物語の真相を推理する水平思考クイズ。質問も解答も自由入力で、AIが「はい／いいえ／関係ない」で答えます。">
+<meta name="theme-color" content="#140c06">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="水平思考文庫">
+<meta property="og:title" content="S-labo水平思考クイズ">
+<meta property="og:description" content="本棚から一冊を選んで、物語の真相を推理する水平思考クイズ。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
+<style>
+:root{--tx:#2a1f12;--sub:#6e5a3c;--ac:#2d4a7c;--ok:#3f7a3a;--ng:#a63a2a;--na:#7d7360;--bd:#b49a62;--pg1:#ebdfb9;--pg2:#ddcc9a;--paper:rgba(255,250,235,.42);--bh:184px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#efe3c6;--sub:#b8a57f;--ac:#8fb0ee;--ok:#7bc274;--ng:#e5806e;--na:#a39a86;--bd:#6b5a3a;--pg1:#30271b;--pg2:#251d13;--paper:rgba(255,235,190,.07)}}
+:root[data-theme="dark"]{--tx:#efe3c6;--sub:#b8a57f;--ac:#8fb0ee;--ok:#7bc274;--ng:#e5806e;--na:#a39a86;--bd:#6b5a3a;--pg1:#30271b;--pg2:#251d13;--paper:rgba(255,235,190,.07)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#120c07;color:var(--tx);font-family:"Yuji Boku","Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.8;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+main{max-width:560px;margin:0 auto;min-height:100vh}
+
+/* ===== 書斎 ===== */
+.room{padding:22px 16px 48px;background:radial-gradient(ellipse 90% 55% at 30% -5%,rgba(255,190,110,.28),transparent 70%),radial-gradient(ellipse at 50% 0,#3a281a,#140c06 75%)}
+.rh{text-align:center;color:#f0dfb4;margin-bottom:18px;text-shadow:0 2px 8px #000}
+.rh small{display:block;opacity:.7;letter-spacing:.3em}
+.rh b{font-size:1.6rem}
+.rh p{margin:4px 0 0;opacity:.72;font-size:.88rem}
+.case{position:relative;padding:0 13px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 4%,rgba(255,220,170,.08) 50%,rgba(0,0,0,0) 96%,rgba(0,0,0,.6)),var(--woodV) 0 0/256px auto,#5a3a1f;border-radius:3px;box-shadow:0 36px 50px -16px #000,0 0 0 1px #140b05}
+.crown{position:relative;height:38px;margin:0 -20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(255,225,180,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,.35) 46%,rgba(255,220,170,.18) 52%,rgba(0,0,0,0) 60%,rgba(0,0,0,.55)),var(--wood) 0 0/1024px auto,#6a4526;border-radius:3px 3px 0 0;box-shadow:0 8px 12px -2px #000b,inset 0 1px 0 rgba(255,230,190,.35)}
+.plate{font-size:.7rem;letter-spacing:.22em;padding:1px 14px;color:#3b2a0e;background:linear-gradient(#f6e2a0,#b88c3c 50%,#e9c97a);border-radius:2px;box-shadow:inset 0 0 0 1px #7a5a20,0 1px 2px #000d;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.plate::before,.plate::after{content:"•";margin:0 6px;opacity:.6}
+.bay{position:relative;height:calc(var(--bh) + 24px);padding:0 6px;display:flex;align-items:flex-end;gap:1px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.25) 22%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.45)),var(--wood) 0 0/1024px auto,#2b1a0d;box-shadow:inset 0 22px 20px -8px #000,inset 16px 0 14px -8px #000,inset -16px 0 14px -8px #000}
+.bay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none;z-index:1}
+.board{position:relative;z-index:3;height:20px;margin:0 -13px;background:linear-gradient(rgba(255,226,180,.38),rgba(255,226,180,.08) 16%,rgba(0,0,0,0) 30%,rgba(0,0,0,.25) 72%,rgba(0,0,0,.6)),var(--wood) -140px 0/1024px auto,#7a5430;box-shadow:0 10px 12px -4px #000d,inset 0 -1px 0 rgba(0,0,0,.6)}
+.plinth{height:28px;margin:0 -20px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,.6)),var(--wood) -300px 0/1024px auto,#4a2f17;border-radius:0 0 3px 3px}
+
+/* 背表紙 */
+.bk{position:relative;flex:none;height:var(--bh);border:0;padding:0;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.18) 7%,rgba(255,236,200,.16) 20%,rgba(255,236,200,.05) 34%,rgba(0,0,0,0) 52%,rgba(0,0,0,.28) 82%,rgba(0,0,0,.66) 100%),var(--leather) 0 0/160px auto,var(--c);box-shadow:3px 0 6px rgba(0,0,0,.7),-1px 0 2px rgba(0,0,0,.6);z-index:2;outline-offset:3px}
+.bk::before{content:"";position:absolute;left:1px;right:1px;top:0;height:5px;border-radius:3px 3px 0 0;background:linear-gradient(rgba(255,230,190,.22),rgba(0,0,0,.35))}
+.bk::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(ellipse at 50% 0,rgba(0,0,0,.8),transparent 70%)}
+.rb{position:absolute;left:0;right:0;height:6px;background:linear-gradient(rgba(255,235,200,.28),rgba(0,0,0,0) 45%,rgba(0,0,0,.55));border-top:1px solid #b89346;border-bottom:1px solid #8a6a2c;box-shadow:0 1px 1px rgba(0,0,0,.5)}
+.lb{position:absolute;top:19%;bottom:19%;left:3px;right:3px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,236,200,.06) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35)),var(--leather) 40px 0/160px auto,var(--lab);box-shadow:inset 0 0 0 1px #c9a24a,inset 0 0 0 3px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.4);border-radius:1px}
+.lb span{writing-mode:vertical-rl;font-size:13px;letter-spacing:.1em;color:#e8c872;text-shadow:0 1px 0 rgba(0,0,0,.85),0 -.5px 0 rgba(255,244,200,.45);white-space:nowrap;font-weight:700}
+.fx{position:absolute;left:0;right:0;top:9.6%;text-align:center;font-size:8px;line-height:1;color:#d9b65e;text-shadow:0 1px 0 #000}
+.lv{position:absolute;left:0;right:0;top:85.5%;display:flex;justify-content:center;gap:3px}
+.lv i{width:4px;height:4px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2c0,#c9a24a 60%,#7a5a20);box-shadow:0 1px 0 #000a}
+.rib{position:absolute;top:-9px;right:28%;width:6px;height:13px;background:linear-gradient(90deg,#7a1010,#c0302a,#7a1010);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:none}
+.bk.done .rib{display:block}
+.bk:focus-visible{outline:2px solid #f0d890}
+@media (hover:hover){.bk:hover{filter:brightness(1.12)}}
+/* 飾り */
+.stack{flex:none;margin-left:auto;margin-right:4px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.flat{height:calc(15px*var(--k,1));border-radius:2px;background:linear-gradient(rgba(255,236,200,.18),rgba(0,0,0,0) 40%,rgba(0,0,0,.5)),var(--leather) 0 0/160px auto,var(--c);box-shadow:0 2px 3px rgba(0,0,0,.7);position:relative}
+.flat::before{content:"";position:absolute;top:3px;bottom:3px;left:22%;width:2px;background:#b89346;box-shadow:24px 0 0 #b89346}
+.hg{flex:none;width:calc(34px*var(--k,1));height:auto;margin-left:auto;margin-right:6px;z-index:2;filter:drop-shadow(2px 3px 3px rgba(0,0,0,.8))}
+.bend{flex:none;width:9px;height:96px;margin-left:2px;z-index:2;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#5a4318,#e9cc7e 40%,#a2803a 70%,#4a3510);box-shadow:3px 0 5px rgba(0,0,0,.7)}
+
+/* ===== 飛び出す本 ===== */
+.stage{position:fixed;inset:0;z-index:50;overflow:hidden;perspective:1400px;touch-action:none}
+.dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(54,34,18,.92),rgba(8,5,2,.98));opacity:0}
+.shd{position:absolute;left:0;top:0;width:200px;height:60px;margin:-30px 0 0 -100px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));opacity:0;will-change:transform,opacity}
+.fl{position:absolute;left:0;top:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.fl .fc{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lea{background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 5%,rgba(255,236,200,.08) 7%,rgba(0,0,0,0) 11%,rgba(0,0,0,0) 80%,rgba(0,0,0,.3)),radial-gradient(ellipse at 38% 28%,rgba(255,232,190,.16),transparent 62%),var(--leather) 0 0/240px auto,var(--c)}
+.cvw{transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.cvw>.fc,.lf>.fc{inset:0;border-radius:1px 1.6% 1.6% 1px}
+.cv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;color:#e8c872;text-align:center;padding:1.6em;text-shadow:0 1px 0 rgba(0,0,0,.85)}
+.cv::before{content:"";position:absolute;inset:.75em .75em .75em 1.1em;border:.09em solid #c9a24a;outline:.05em solid rgba(201,162,74,.6);outline-offset:.22em;border-radius:.15em}
+.cv small{letter-spacing:.3em;font-size:.7em;opacity:.9}
+.cv b{line-height:1.35;letter-spacing:.06em;white-space:nowrap}
+.cv .em svg{width:3.6em;height:3.6em;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8))}
+.cv .lvx{font-size:.65em;letter-spacing:.4em;opacity:.85}
+.cn{position:absolute;width:1.5em;height:1.5em;color:#c9a24a}
+.cvi{transform:rotateY(180deg);background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,0) 9%),var(--marble) 0 0/220px auto;box-shadow:inset 0 0 0 .5em var(--c)}
+.bkc{border-radius:1px 1.6% 1.6% 1px}
+.bkc::before{content:"";position:absolute;inset:.8em .8em .8em 1.1em;border:.06em solid rgba(0,0,0,.4);box-shadow:0 1px 0 rgba(255,230,190,.12)}
+.sp{overflow:hidden;background:var(--c)}
+.sp .bk{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none}
+.sp .bk::after{display:none}
+.pe{background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.25)),repeating-linear-gradient(90deg,#f1e6c4 0 1.2px,#cdb987 1.2px 2.4px)}
+.pt{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,rgba(0,0,0,.25)),repeating-linear-gradient(0deg,#f1e6c4 0 1.2px,#cdb987 1.2px 2.4px)}
+.pgb{background:var(--paperTex) 0 0/256px auto,linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 9%),linear-gradient(var(--pg1),var(--pg2));color:var(--tx)}
+.pgl{background:var(--paperTex) 0 0/256px auto,linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,0) 9%),linear-gradient(var(--pg1),var(--pg2));color:var(--tx)}
+.tpg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;text-align:center;padding:1.5em}
+.tpg small{color:var(--sub);letter-spacing:.3em;font-size:.7em}
+.tpg b{letter-spacing:.08em;white-space:nowrap}
+.tpg i{display:block;width:40%;height:.08em;background:var(--bd)}
+.tpg span{font-size:.62em;color:var(--sub);letter-spacing:.3em}
+.tpg .orn{color:var(--bd);font-size:1.2em}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:2em;font-size:.6em;color:var(--sub);letter-spacing:.2em;text-align:center}
+
+/* ===== 本の中 ===== */
+.page{padding:14px 18px 48px 26px;background:var(--paperTex) 0 0/256px auto,linear-gradient(90deg,rgba(0,0,0,.3),transparent 26px),linear-gradient(var(--pg1),var(--pg2));border-right:4px double var(--bd);min-height:100vh}
+header.gh{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--bd);margin-bottom:14px}
+.gh .t{flex:1;min-width:0}.gh small{display:block;color:var(--sub);font-size:.8rem;font-weight:700}.gh b{font-size:1.25rem}
+.ic{background:none;border:0;font-size:1.4rem;padding:4px 6px;line-height:1}
+.cnt{color:var(--sub);font-weight:700;white-space:nowrap}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;color:var(--ac);font-weight:700;letter-spacing:.2em;margin-bottom:4px}
+.sec i{font-style:normal;color:var(--sub);letter-spacing:0;border-bottom:2px solid var(--bd);padding:0 10px}
+.card{background:var(--paper);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.story{font-weight:700;font-size:1.05rem;border:0;background:none;padding:6px 0;border-bottom:2px solid var(--bd);border-radius:0}
+.tag{font-size:.8rem;color:var(--sub)}
+.log{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--bd)}
+.log:last-child{border:0}
+.log small{display:block;color:var(--sub);font-size:.78rem}
+.ans{flex:none;min-width:4.4em;text-align:center;font-weight:700;border-radius:6px;padding:0 6px;color:#fff;font-size:.85rem}
+.y{background:var(--ok)}.n{background:var(--ng)}.x{background:var(--na)}
+.hint{padding:4px 0;color:var(--ac)}
+textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.row{display:flex;gap:8px;margin:8px 0}
+.btn{flex:1;white-space:nowrap;background:var(--paper);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.btn[disabled]{opacity:.45}
+.pri{background:#241810;color:#f3e3b8;border:0;font-weight:700}
+.msg{min-height:1.6em;color:var(--sub);font-size:.92rem;margin:4px 0}
+.res{text-align:center}.big{font-size:2rem}
+#set,#ansbox{display:none}#set.on,#ansbox.on{display:block}
+.foot{margin:18px 0 0;text-align:center;color:#c9b48a;opacity:.75;font-size:.78rem}
+.foot a{color:#e8d3a0}
+.inst{display:none;margin:0 auto 14px;max-width:340px;text-align:center;color:#f0dfb4;font-size:.82rem;background:rgba(0,0,0,.35);border:1px solid rgba(216,184,102,.4);border-radius:10px;padding:8px 12px}
+.inst.on{display:block}
+.inst button{margin-top:6px;background:linear-gradient(#f6e2a0,#c99a48);color:#2a1a08;border:0;border-radius:8px;padding:6px 14px;font-weight:700}
+.inst .x{background:none;color:#c9b48a;border:0;padding:4px 8px;margin-left:4px;font-weight:400}
+</style>
+</head>
+<body>
+<main id="app" class="room"></main>
+<script type="module">
+import {PUZZLES} from "./puzzles.js";
+
+const LVN=["","初級","中級","上級"];
+let K=1;function setK(){K=Math.max(.72,Math.min(1,(Math.min(innerWidth,560)-74)/318));document.documentElement.style.setProperty("--bh",(184*K).toFixed(1)+"px");document.documentElement.style.setProperty("--k",K.toFixed(3))}
+setK();addEventListener("resize",()=>{const o=K;setK();if(o!==K&&!busy&&app.className==="room")shelf()});
+const bw=p=>Math.round(p.w*K);
+const SHELVES=[[0,1,2,3,4],[5,6,7,8,9]];
+
+/* ================= 素材（キャンバスで生成するテクスチャ） ================= */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cvs(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function woodTex(w,h,vertical,seed){
+ const c=cvs(w,h),g=c.getContext("2d"),R=rng(seed);
+ g.fillStyle="#6b4626";g.fillRect(0,0,w,h);
+ const L=vertical?h:w,S=vertical?w:h;
+ for(let i=0;i<(vertical?70:110);i++){
+  const p=R()*S,a=.05+R()*.16,lw=.4+R()*2.4,amp=1+R()*5,f=.002+R()*.01,ph=R()*7,dark=R()<.78;
+  g.strokeStyle=dark?`rgba(40,20,8,${a})`:`rgba(255,214,160,${a*.55})`;g.lineWidth=lw;g.beginPath();
+  for(let q=0;q<=L;q+=6){const o=p+Math.sin(q*f+ph)*amp+Math.sin(q*f*2.7+ph*1.7)*amp*.35;vertical?(q?g.lineTo(o,q):g.moveTo(o,q)):(q?g.lineTo(q,o):g.moveTo(q,o))}
+  g.stroke();
+ }
+ for(let i=0;i<4;i++){const x=R()*w,y=R()*h,r=4+R()*7;const gr=g.createRadialGradient(x,y,0,x,y,r*2.2);gr.addColorStop(0,"rgba(40,18,6,.5)");gr.addColorStop(1,"rgba(40,18,6,0)");g.fillStyle=gr;g.beginPath();g.ellipse(x,y,vertical?r:r*2.2,vertical?r*2.2:r,0,0,7);g.fill()}
+ const id=g.getImageData(0,0,w,h),d=id.data;for(let k=0;k<d.length;k+=4){const n=(R()-.5)*16;d[k]+=n;d[k+1]+=n*.85;d[k+2]+=n*.7}
+ g.putImageData(id,0,0);return c.toDataURL("image/jpeg",.85);
+}
+function leatherTex(){
+ const c=cvs(200,200),g=c.getContext("2d"),R=rng(11);
+ for(let i=0;i<4200;i++){const x=R()*200,y=R()*200,r=.5+R()*1.7;g.fillStyle=R()<.6?`rgba(0,0,0,${.05+R()*.13})`:`rgba(255,238,205,${.025+R()*.06})`;g.beginPath();g.ellipse(x,y,r,r*(.45+R()*.6),R()*3,0,7);g.fill()}
+ for(let i=0;i<46;i++){g.strokeStyle=`rgba(0,0,0,${.05+R()*.09})`;g.lineWidth=.5+R()*.5;g.beginPath();let x=R()*200,y=R()*200;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*26;y+=(R()-.5)*26;g.lineTo(x,y)}g.stroke()}
+ return c.toDataURL();
+}
+function paperTex(){
+ const c=cvs(256,256),g=c.getContext("2d"),R=rng(5);
+ for(let i=0;i<1600;i++){g.fillStyle=`rgba(110,80,40,${.02+R()*.05})`;g.fillRect(R()*256,R()*256,1+R()*1.5,1+R()*1.5)}
+ for(let i=0;i<120;i++){g.strokeStyle=`rgba(120,90,50,${.03+R()*.05})`;g.lineWidth=.6;g.beginPath();const x=R()*256,y=R()*256,a=R()*6,l=4+R()*12;g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l/2+R()*3,y+Math.sin(a)*l/2+R()*3,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+ for(let i=0;i<6;i++){const x=R()*256,y=R()*256,r=20+R()*40,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,"rgba(140,100,40,.06)");gr.addColorStop(1,"rgba(140,100,40,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+ return c.toDataURL();
+}
+function marbleTex(){
+ const w=220,h=220,c=cvs(w,h),g=c.getContext("2d"),id=g.createImageData(w,h),d=id.data,R=rng(9);
+ const P=[[118,38,40],[34,52,92],[206,176,110],[58,88,70],[232,216,182],[34,52,92]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const v=x/16+Math.sin(y/13+Math.sin(x/21)*2.2)*1.8+Math.sin(y/4.5+x/30)*.35;
+  const f=((v%P.length)+P.length)%P.length,i=Math.floor(f),t=f-i,a=P[i],b=P[(i+1)%P.length],e=t<.82?0:(t-.82)/.18,n=(R()-.5)*10,k=(y*w+x)*4;
+  d[k]=a[0]+(b[0]-a[0])*e+n;d[k+1]=a[1]+(b[1]-a[1])*e+n;d[k+2]=a[2]+(b[2]-a[2])*e+n;d[k+3]=255}
+ g.putImageData(id,0,0);return c.toDataURL("image/jpeg",.85);
+}
+(function(){const r=document.documentElement.style;try{
+ r.setProperty("--wood",`url(${woodTex(1024,256,false,7)})`);
+ r.setProperty("--woodV",`url(${woodTex(256,1024,true,21)})`);
+ r.setProperty("--leather",`url(${leatherTex()})`);
+ r.setProperty("--paperTex",`url(${paperTex()})`);
+ r.setProperty("--marble",`url(${marbleTex()})`);
+}catch(e){}})();
+try{document.fonts&&document.fonts.load('16px "Yuji Boku"',PUZZLES.map(p=>p.title+p.cat+p.story).join("")+"S-labo水平思考文庫初級中級上級状況質問ログ")}catch(e){}
+
+/* ================= 保存 ================= */
+const KEY="slabo-suihei-v2";
+let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ST={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const fresh=()=>({log:[],hints:[],wrong:0,done:false,gaveup:false,score:0});
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=$("#app");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let busy=false,shelfY=0;
+
+/* ================= 本棚 ================= */
+function spineHTML(p,i,extra){
+ const s=ST[p.id];
+ return `<button class="bk${s&&s.done&&!s.gaveup?" done":""}" data-i="${i}" aria-label="${esc(p.title)}（${LVN[p.lv]}）" style="width:${bw(p)}px;--c:${p.c};--lab:${p.lab};${extra||""}">
+<i class="rb" style="top:6%"></i><i class="rb" style="top:14%"></i><span class="fx">✦</span>
+<span class="lb"><span style="font-size:${(p.title.length>=7?12:13)*K}px">${esc(p.title)}</span></span>
+<i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i></button>`;
+}
+const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><path d="M11 13h12c-2 7-5 9-6 16-1-7-4-9-6-16zM10.5 54c1-6 4-8 6.5-9 2.5 1 5.5 3 6.5 9z" fill="#d8b878"/></svg>`;
+function shelf(){
+ app.className="room";
+ const bays=SHELVES.map((ids,k)=>`<div class="bay">${ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${k===0?
+ `<div class="stack"><div class="flat" style="width:calc(58px*var(--k));--c:#4a3420"></div><div class="flat" style="width:calc(64px*var(--k));--c:#2a3a4a"></div><div class="flat" style="width:calc(60px*var(--k));--c:#5a2020"></div></div>`:
+ `${HG}<i class="bend"></i>`}</div><div class="board"></div>`).join("");
+ const cleared=PUZZLES.filter(p=>ST[p.id]&&ST[p.id].done&&!ST[p.id].gaveup).length;
+ app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div><p class="foot">※ 一部の物語は死などを扱います ・ <a href="/privacy.html">プライバシーポリシー</a></p>`;
+ showInstall();
+ app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindSnd();
+}
+
+/* ================= 3Dの本 ================= */
+const CN=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 1h8M1 1v8M1 1l6 6"/><circle cx="8" cy="8" r="1.6"/><path d="M4 1q3 3 0 6M1 4q3 3 6 0"/></svg>`;
+function geo(p){
+ const vw=innerWidth,vh=innerHeight,bh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bh"))||184;
+ const W=Math.round(Math.min(vw*.86,460)),H=Math.round(W*1.36),sc=bh/H,T=Math.round(bw(p)/sc),b=Math.max(3,Math.round(T*.05)),ins=Math.round(W*.014);
+ return {vw,vh,W,H,T,b,ins,sc,bh};
+}
+function buildBook(p,g){
+ const {W,H,T,b,ins,sc}=g,pt=T-2*b;
+ const st=document.createElement("div");st.className="stage";
+ st.innerHTML=`<div class="dim"></div><div class="shd"></div><div class="fl" style="width:${W}px;height:${H}px;--c:${p.c};--lab:${p.lab};font-size:${(W/15).toFixed(1)}px">
+<div class="fc lea bkc" style="inset:0;transform:translateZ(${-T/2}px) rotateY(180deg)"></div>
+<div class="fc sp" style="left:${-T/2}px;top:0;width:${T}px;height:${H}px;transform:rotateY(-90deg)">${spineHTML(p,-1,`transform:scale(${1/sc})`)}</div>
+<div class="fc pe" style="left:${W-ins-pt/2}px;top:${ins}px;width:${pt}px;height:${H-2*ins}px;transform:rotateY(90deg)"></div>
+<div class="fc pt" style="left:0;top:${ins-pt/2}px;width:${W-ins}px;height:${pt}px;transform:rotateX(90deg)"></div>
+<div class="fc pt" style="left:0;top:${H-ins-pt/2}px;width:${W-ins}px;height:${pt}px;transform:rotateX(-90deg)"></div>
+<div class="fc pgb tpg" style="left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform:translateZ(${T/2-b}px)"><small>${esc(p.cat)}</small><span class="orn">❦</span><b style="font-size:${Math.min(1.5,9.6/p.title.length).toFixed(2)}em">${esc(p.title)}</b><i></i><span>${LVN[p.lv]}</span></div>
+<div class="lf l1" style="position:absolute;left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform-origin:0 50%;transform-style:preserve-3d"><div class="fc pgb"></div><div class="fc pgl" style="transform:rotateY(180deg)"></div></div>
+<div class="lf l2" style="position:absolute;left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform-origin:0 50%;transform-style:preserve-3d"><div class="fc pgb"></div><div class="fc pgl col" style="transform:rotateY(180deg)"><span>S-labo 水平思考文庫</span><span>第${PUZZLES.indexOf(p)+1}巻</span></div></div>
+<div class="cvw" style="position:absolute;inset:0"><div class="fc lea cv"><span class="cn" style="left:1.3em;top:1em">${CN}</span><span class="cn" style="right:.9em;top:1em;transform:scaleX(-1)">${CN}</span><span class="cn" style="left:1.3em;bottom:1em;transform:scaleY(-1)">${CN}</span><span class="cn" style="right:.9em;bottom:1em;transform:scale(-1)">${CN}</span><small>${esc(p.cat)}</small><div class="em">${p.em}</div><b style="font-size:${Math.min(1.45,9.2/p.title.length).toFixed(2)}em">${esc(p.title)}</b><span class="lvx">${"✦".repeat(p.lv)}</span></div><div class="fc cvi"></div></div>
+</div>`;
+ {const sb=st.querySelector(".sp .bk");sb.removeAttribute("data-i");sb.tabIndex=-1;sb.setAttribute("aria-hidden","true")}
+ document.body.append(st);
+ return {st,shd:$(".shd",st),fl:$(".fl",st),dim:$(".dim",st),cvw:$(".cvw",st),l1:$(".l1",st),l2:$(".l2",st)};
+}
+/* 単調3次エルミート補間：キーフレーム間で速度が途切れず、行き過ぎもしない */
+function track(keys){
+ const n=keys.length,t=keys.map(k=>k[0]),v=keys.map(k=>k[1]),d=[],m=new Array(n).fill(0);
+ for(let k=0;k<n-1;k++)d[k]=(v[k+1]-v[k])/(t[k+1]-t[k]);
+ for(let k=1;k<n-1;k++){if(d[k-1]*d[k]>0){const h0=t[k]-t[k-1],h1=t[k+1]-t[k],w1=2*h1+h0,w2=h1+2*h0;m[k]=(w1+w2)/(w1/d[k-1]+w2/d[k])}}
+ return u=>{if(u<=t[0])return v[0];if(u>=t[n-1])return v[n-1];let k=0;while(u>t[k+1])k++;const h=t[k+1]-t[k],s=(u-t[k])/h,s2=s*s,s3=s2*s;
+  return(2*s3-3*s2+1)*v[k]+(s3-2*s2+s)*h*m[k]+(-2*s3+3*s2)*v[k+1]+(s3-s2)*h*m[k+1]};
+}
+function timeline(g,r){
+ const {vw,vh,W,H,T,sc}=g,cx=vw/2,cy=vh/2,X0=r.left+r.width/2,Y0=r.top+r.height/2;
+ const pageW=Math.min(vw,560);
+ const sH=Math.min(.62*vw/W,.56*vh/H,1),sO=Math.min(.94*vw/(2*W),.62*vh/H),sD=Math.max(pageW/W,vh/H)*1.04;
+ const Xh=cx-W*sH*.5,Xd=cx-W*sD/2;
+ return {
+  X:track([[0,X0],[.14,X0],[.44,Xh],[.6,Xh],[.8,cx],[1,Xd]]),
+  Y:track([[0,Y0],[.14,Y0-8],[.44,cy],[.6,cy],[.8,cy],[1,cy]]),
+  Z:track([[0,0],[.14,Math.max(60,r.width*2)],[.44,30],[.6,0],[.8,-T/2*sO],[1,-T/2*sD]]),
+  S:track([[0,sc],[.14,sc],[.44,sH],[.6,sH],[.8,sO],[1,sD]]),
+  RX:track([[0,0],[.14,-6],[.44,8],[.6,9],[.8,4],[1,0]]),
+  RY:track([[0,90],[.14,90],[.44,-24],[.6,-14],[.8,0],[1,0]]),
+  RZ:track([[0,0],[.14,0],[.44,-3],[.6,-1.5],[.8,0],[1,0]]),
+  PX:track([[0,X0],[.44,cx],[1,cx]]),
+  PY:track([[0,Y0],[.44,cy],[1,cy]]),
+  CV:track([[0,0],[.58,0],[.8,-174],[1,-174]]),
+  L1:track([[0,0],[.6,0],[.815,-171],[1,-171]]),
+  L2:track([[0,0],[.68,0],[.86,-168],[1,-168]]),
+  DIM:track([[0,0],[.3,.9],[1,.97]]),
+  SH:track([[0,0],[.3,0],[.44,.55],[.6,.6],[.8,.45],[.9,0],[1,0]]),
+  W,
+  H,T,b:g.b
+ };
+}
+function pose(B,tl,u){
+ const f=n=>tl[n](u);
+ B.fl.style.transform=`translate3d(${f("X").toFixed(2)}px,${(f("Y")-tl.H/2).toFixed(2)}px,${f("Z").toFixed(2)}px) scale(${f("S").toFixed(5)}) rotateX(${f("RX").toFixed(3)}deg) rotateY(${f("RY").toFixed(3)}deg) rotateZ(${f("RZ").toFixed(3)}deg)`;
+ B.st.style.perspectiveOrigin=`${f("PX").toFixed(1)}px ${f("PY").toFixed(1)}px`;
+ B.cvw.style.transform=`translateZ(${tl.T/2}px) rotateY(${f("CV").toFixed(3)}deg)`;
+ B.l1.style.transform=`translateZ(${tl.T/2-tl.b+.8}px) rotateY(${f("L1").toFixed(3)}deg)`;
+ B.l2.style.transform=`translateZ(${tl.T/2-tl.b+.4}px) rotateY(${f("L2").toFixed(3)}deg)`;
+ B.dim.style.opacity=f("DIM").toFixed(3);
+ const sw=tl.W*f("S")*1.15;B.shd.style.transform=`translate(${(f("X")+tl.W*f("S")*.5).toFixed(1)}px,${(f("Y")+tl.H*f("S")*.5+18).toFixed(1)}px) scale(${(sw/200).toFixed(3)},${(sw/520).toFixed(3)})`;B.shd.style.opacity=f("SH").toFixed(3);
+}
+function run(B,tl,from,to,dur){
+ return new Promise(res=>{
+  if(reduce||dur<=0){pose(B,tl,to);return res()}
+  let t0=null;
+  const step=ts=>{
+   if(t0===null)t0=ts;
+   let k=Math.min(1,(ts-t0)/dur);
+   if(typeof window.__freezeU==="number"){pose(B,tl,window.__freezeU);return requestAnimationFrame(step)}
+   pose(B,tl,from+(to-from)*k);
+   k<1?requestAnimationFrame(step):res();
+  };
+  requestAnimationFrame(step);
+ });
+}
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+const fade=(el,a,b,ms)=>reduce?Promise.resolve(el.style.opacity=b):el.animate([{opacity:a},{opacity:b}],{duration:ms,easing:"ease",fill:"forwards"}).finished;
+const lockScroll=v=>{document.documentElement.style.overflow=v?"hidden":""};
+const DUR=2900;
+
+/* ================= 効果音（Web Audioで合成・音声ファイル不要） ================= */
+const SFX=(()=>{
+ let ctx=null,master=null,noise=null,on=true;
+ try{on=localStorage.getItem("slabo-sound")!=="off"}catch(e){}
+ function init(){
+  if(ctx)return ctx.state==="suspended"&&ctx.resume(),ctx;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  ctx=new AC();master=ctx.createGain();master.gain.value=.9;
+  const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  let b0=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.97*b0+.03*w;d[i]=w*.6+b0*2.2}
+  noise=buf;return ctx;
+ }
+ const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)};
+ function nz(t,dur,type,f0,f1,q,peak,a){
+  const src=ctx.createBufferSource();src.buffer=noise;src.playbackRate.value=.8+Math.random()*.4;
+  const fl=ctx.createBiquadFilter();fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ctx.createGain();env(g,t,a,peak,Math.max(.02,dur-a));
+  src.connect(fl);fl.connect(g);g.connect(master);src.start(t,Math.random()*1.2);src.stop(t+dur+.05);
+ }
+ function tone(t,type,f0,f1,dur,peak,a=.005){
+  const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ctx.createGain();env(g,t,a,peak,dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+a+dur+.05);
+ }
+ const S={
+  slide:(t,d=.42)=>{nz(t,d,"bandpass",700,1100,.7,.22,d*.45);nz(t,d,"lowpass",500,300,.5,.12,d*.4)},   // 棚と擦れる音
+  knock:t=>{tone(t,"sine",150,70,.12,.45);nz(t,.06,"lowpass",900,300,.7,.25,.004)},                       // 棚に収まる「コトッ」
+  whoosh:(t,d=.6,lo=350,hi=1300)=>{nz(t,d,"bandpass",lo,hi,1.1,.16,d*.5)},                              // 空気を切る音
+  creak:t=>{const o=ctx.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(115,t);o.frequency.linearRampToValueAtTime(150,t+.16);o.frequency.linearRampToValueAtTime(105,t+.3);
+   const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=720;bp.Q.value=4;const g=ctx.createGain();env(g,t,.05,.05,.28);o.connect(bp);bp.connect(g);g.connect(master);o.start(t);o.stop(t+.4);
+   nz(t,.3,"bandpass",500,900,2,.05,.1)},                                                                   // 革表紙がきしむ音
+  cover:t=>{nz(t,.09,"lowpass",1200,400,.7,.2,.004);tone(t,"sine",110,55,.18,.28)},                         // 表紙がパタンと倒れる
+  // 紙をめくる音：柔らかい「サッ」（中域中心の落ち着いた擦れ・厚めの紙）
+  flip:t=>{
+   nz(t,.18,"bandpass",1100,2400,.8,.8,.05);
+   nz(t+.03,.14,"bandpass",2400,1800,1,.25,.04);
+  },
+  tick:t=>{tone(t,"sine",1320,1250,.09,.12)},
+  ok:t=>{[523.25,659.25,783.99,1046.5].forEach((f,k)=>{tone(t+k*.09,"triangle",f,f,.7,.16);tone(t+k*.09,"sine",f*2,f*2,.4,.04)})},
+  near:t=>{tone(t,"triangle",587.33,587.33,.25,.12);tone(t+.13,"triangle",659.25,659.25,.35,.12)},
+  ng:t=>{tone(t,"triangle",330,320,.22,.12);tone(t+.14,"triangle",262,250,.35,.12)},
+  hint:t=>{[1568,2093,2637].forEach((f,k)=>tone(t+k*.06,"sine",f,f,.35,.05))}
+ };
+ return {
+  get on(){return on},
+  toggle(){on=!on;try{localStorage.setItem("slabo-sound",on?"on":"off")}catch(e){}if(on){init();this.play("tick")}return on},
+  unlock(){if(on)init()},
+  play(name,delay=0,...a){if(!on||!init())return;try{S[name](ctx.currentTime+.01+delay,...a)}catch(e){}},
+  // 開く：u(0→1)の各タイミングで鳴らす。閉じる時は同じ軌道を逆再生するので時刻を反転
+  book(dir,dur){
+   if(!on||!init())return;const T=u=>(dir>0?u:1-u)*dur/1000;const at=(n,u,...a)=>this.play(n,T(u),...a);
+   if(dir>0){at("slide",0,.42);at("whoosh",.2,.7,300,1100);at("creak",.56);at("flip",.6);at("flip",.68);at("cover",.8);at("whoosh",.86,.55,500,1800)}
+   else{at("whoosh",.97,.5,1600,500);at("creak",.78);at("flip",.84);at("flip",.79);at("cover",.585);at("whoosh",.42,.7,1100,300);at("slide",.14,.42);at("knock",0)}
+  }
+ };
+})();
+const sndBtn=()=>`<button class="ic snd" aria-label="効果音のオン・オフ" title="効果音">${SFX.on?"🔊":"🔇"}</button>`;
+function bindSnd(){app.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{const v=SFX.toggle();app.querySelectorAll(".snd").forEach(x=>x.textContent=v?"🔊":"🔇")})}
+
+async function openBook(i){
+ if(busy)return;busy=true;lockScroll(true);
+ const p=PUZZLES[i],el=$(`.bay .bk[data-i="${i}"]`),g=geo(p);
+ shelfY=scrollY;
+ const B=buildBook(p,g),tl=timeline(g,el.getBoundingClientRect());
+ pose(B,tl,0);
+ await frame();el.style.visibility="hidden";
+ SFX.book(1,reduce?0:DUR);
+ await run(B,tl,0,1,DUR);
+ game(i);window.scrollTo(0,0);
+ await frame();
+ await fade(B.st,1,0,420);
+ B.st.remove();lockScroll(false);busy=false;
+}
+async function closeBook(i){
+ if(busy)return;busy=true;lockScroll(true);
+ const p=PUZZLES[i],g=geo(p),B=buildBook(p,g);
+ let tl=timeline(g,{left:0,top:0,width:bw(p),height:g.bh});
+ pose(B,tl,1);B.st.style.opacity=0;
+ await frame();
+ await fade(B.st,0,1,380);
+ B.st.getAnimations().forEach(a=>a.cancel());B.st.style.opacity=1;
+ shelf();window.scrollTo(0,shelfY);
+ const el=$(`.bay .bk[data-i="${i}"]`);el.style.visibility="hidden";
+ tl=timeline(g,el.getBoundingClientRect());pose(B,tl,1);
+ await frame();
+ SFX.book(-1,reduce?0:DUR);
+ await run(B,tl,1,0,DUR);
+ el.style.visibility="";
+ await frame();
+ B.st.remove();lockScroll(false);busy=false;
+}
+
+/* ================= AI（このサイトのサーバー /api/ai 経由） ================= */
+async function ai(kind,body){
+ if(navigator.onLine===false){const e=new Error("offline");e.code="offline";throw e}
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+ let res;
+ try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({kind},body)),signal:ctl.signal})}
+ catch(err){const e=new Error("network");e.code=ctl.signal.aborted?"timeout":(navigator.onLine===false?"offline":"network");throw e}
+ finally{clearTimeout(tm)}
+ let data=null;try{data=await res.json()}catch(_){}
+ if(!res.ok||!data){const e=new Error("http");e.code=(data&&data.error)||("http_"+res.status);throw e}
+ return data;
+}
+function errMsg(e){
+ const c=e&&e.code;
+ if(c==="offline")return "オフラインのため、AIに質問できません。用意されたヒントと⚙の真相は使えます。";
+ if(c==="rate_limited")return "質問が続いて混み合っています。少し待ってからもう一度どうぞ。";
+ if(c==="not_configured")return "AIの準備ができていません（サイトの設定中です）。ヒントと⚙の真相は使えます。";
+ if(c==="timeout")return "AIの応答に時間がかかっています。もう一度どうぞ。";
+ if(c==="bad_request")return "入力をうまく読み取れませんでした。言い回しを変えてみてください。";
+ return "うまく通信できませんでした。少し待ってからもう一度どうぞ。";
+}
+const clean=t=>String(t).replace(/[〈〉《》]/g,"").slice(0,300);
+const LBL={y:"はい",n:"いいえ",x:"関係ない"};
+
+/* ================= 本の中（ゲーム） ================= */
+function game(i){
+ const p=PUZZLES[i],s=ST[p.id]||(ST[p.id]=fresh());
+ app.className="page";
+ app.innerHTML=`<header class="gh"><button class="ic" id="back" aria-label="本を閉じて本棚に戻る">←</button><div class="t"><small>${esc(p.cat)}</small><b>${esc(p.title)}</b></div><span class="cnt" aria-label="質問数">💬 ${s.log.length}</span>${sndBtn()}<button class="ic" id="gear" aria-label="設定">⚙</button></header>
+<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}</div></div>
+<div class="sec"><span>？ 状況</span><i>${LVN[p.lv]}</i></div>
+<div class="card story">${esc(p.story)}</div>
+<div class="card"><b>質問ログ</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):'<div class="tag">「はい」「いいえ」で答えられる質問をしてみよう</div>'}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ヒント${k+1}：${esc(h)}</div>`).join("")}</div>
+<div id="play">${s.done?result(p,s):`<label class="tag" for="q">質問</label><textarea id="q" maxlength="120" placeholder="例：男は一人で食事をしていた？"></textarea>
+<div class="row"><button class="btn pri" id="ask">質問する</button><button class="btn" id="hint">💡 ヒント</button><button class="btn" id="open">🎯 解答</button></div>
+<div id="ansbox" class="card"><label class="tag" for="ans">あなたの推理</label><textarea id="ans" maxlength="300" placeholder="真相を自分の言葉で書いてください"></textarea><div class="row"><button class="btn pri" id="send">この答えで解答</button></div></div>
+<div class="msg" id="msg" role="status"></div>`}</div>`;
+ $("#back").onclick=()=>{SFX.unlock();closeBook(i)};
+ $("#gear").onclick=()=>$("#set").classList.toggle("on");
+ $("#rs").onclick=()=>{ST[p.id]=fresh();save();game(i)};
+ bindSnd();
+ if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);return}
+ $("#give").onclick=()=>{s.done=true;s.gaveup=true;s.score=0;save();game(i)};
+ const msg=t=>{$("#msg").textContent=t},lock=v=>app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);
+ $("#open").onclick=()=>{$("#ansbox").classList.toggle("on");if($("#ansbox").classList.contains("on"))$("#ans").focus()};
+ $("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#ask").click()}};
+
+ $("#ask").onclick=async()=>{
+  const q=clean($("#q").value.trim());if(!q)return msg("質問を入力してください。");
+  lock(true);msg("🕯 考え中…");
+  try{
+   const r=await ai("ask",{id:p.id,q,log:s.log});
+   const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,40);
+   if(a==="invalid"){lock(false);return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
+   s.log.push({q,a:a==="yes"?"y":a==="no"?"n":"x",note:a==="irrelevant"?"":note});save();SFX.play("tick");game(i);$("#q").focus();
+  }catch(e){lock(false);msg(errMsg(e))}
+ };
+
+ $("#hint").onclick=async()=>{
+  const n=s.hints.length;
+  if(n>=p.hints.length+2)return msg("これ以上のヒントはありません。質問を重ねてみよう。");
+  lock(true);msg("🕯 ヒントを探しています…");
+  let h=null;
+  try{
+   const r=await ai("hint",{id:p.id,log:s.log,hints:s.hints});
+   h=String(r&&r.hint||"").trim().slice(0,80);
+  }catch(e){if(n<p.hints.length){h=p.hints[n]}else{lock(false);return msg(errMsg(e))}}
+  if(!h)h=p.hints[Math.min(n,p.hints.length-1)];
+  s.hints.push(h);save();SFX.play("hint");game(i);
+ };
+
+ $("#send").onclick=async()=>{
+  const a=clean($("#ans").value.trim());if(!a)return msg("解答を入力してください。");
+  lock(true);msg("🕯 判定中…（少し時間がかかります）");
+  try{
+   const r=await ai("judge",{id:p.id,answer:a,log:s.log});
+   const v=String(r&&r.r||"").toLowerCase(),cm=String(r&&r.comment||"").slice(0,80);
+   if(v==="correct"){SFX.play("ok");SFX.play("flip",.5);s.done=true;s.gaveup=false;s.comment=cm;s.score=Math.max(0,100-s.log.length*3-s.wrong*10-s.hints.length*8);save();game(i)}
+   else{SFX.play(v==="close"?"near":"ng");s.wrong++;save();lock(false);msg((v==="close"?"惜しい！ ":"ちがうようです。 ")+cm)}
+  }catch(e){lock(false);msg(errMsg(e))}
+ };
+}
+function result(p,s){
+ if(s.gaveup)return `<div class="card res"><div class="big">📖</div><h2>真相</h2><p class="tag">質問 ${s.log.length}回 ／ ヒント ${s.hints.length}回</p></div>
+<div class="card">${esc(p.truth)}</div>
+<div class="row"><button class="btn pri" id="again">もう一度挑戦</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
+ const rank=s.score>=80?"名探偵 🏆":s.score>=60?"推理上手 🎖️":s.score>=40?"見習い探偵 🔎":"粘り勝ち 💪";
+ return `<div class="card res"><div class="big">🎉 正解！</div><h2>${rank}</h2><p>スコア <b>${s.score}</b> 点<br><span class="tag">質問 ${s.log.length}回 ／ 誤答 ${s.wrong}回 ／ ヒント ${s.hints.length}回</span></p>${s.comment?`<p class="tag">${esc(s.comment)}</p>`:""}</div>
+<div class="card"><span class="tag">真相</span><br>${esc(p.truth)}</div>
+<div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
+}
+/* ================= ホーム画面に追加（PWA） ================= */
+let deferredPrompt=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const instOff=()=>{try{return localStorage.getItem("slabo-inst")==="off"}catch(e){return false}};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInstall()});
+addEventListener("appinstalled",()=>{deferredPrompt=null;const el=$("#inst");if(el)el.classList.remove("on")});
+function showInstall(){
+ const el=$("#inst");if(!el||standalone()||instOff())return;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(deferredPrompt){el.innerHTML=`📲 ホーム画面に追加すると、アプリのように遊べます<br><button id="instGo">ホーム画面に追加</button><button class="x" id="instX">閉じる</button>`;el.classList.add("on");
+  $("#instGo").onclick=async()=>{deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;el.classList.remove("on")}}
+ else if(ios){el.innerHTML=`📲 共有ボタン（□↑）→「ホーム画面に追加」で、アプリのように遊べます<br><button class="x" id="instX">閉じる</button>`;el.classList.add("on")}
+ else return;
+ $("#instX").onclick=()=>{el.classList.remove("on");try{localStorage.setItem("slabo-inst","off")}catch(e){}};
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+shelf();
+</script>
+</body>
+</html>

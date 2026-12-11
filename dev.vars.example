@@ -1,0 +1,3 @@
+OPENAI_API_KEY="ここにAPIキー（このファイルはGitHubに上げない）"
+# Claudeを使う場合は代わりに：
+# ANTHROPIC_API_KEY="..."
