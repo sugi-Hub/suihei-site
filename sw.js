@@ -4,7 +4,7 @@
  * ・内容を更新したら VERSION の数字を上げると、確実に新しい版へ切り替わる */
 const VERSION = "suihei-v1";
 const SHELL = ["/", "/index.html", "/puzzles.js", "/privacy.html", "/manifest.webmanifest",
-  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-64.png"];
+  "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-64.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
