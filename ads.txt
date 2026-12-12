@@ -1,2 +1,1 @@
-# Google AdSense の審査・承認後に、次の行の先頭の # を消し、pub-XXXXXXXXXXXXXXXX を自分の番号に書き換えてください。
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-3311787774884739, DIRECT, f08c47fec0942fa0

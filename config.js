@@ -14,7 +14,7 @@ export const SITE = {
   // Google AdSense のサイト運営者ID
   //   例: "ca-pub-1234567890123456"
   //   入れると、全ページで確認用タグと広告スクリプトが自動で読み込まれます（審査の申請時にも使えます）
-  adsenseClient: "",
+  adsenseClient: "ca-pub-3311787774884739",
 
   // AdSense で作った「広告ユニット」の番号（data-ad-slot の数字）
   adSlotShelf: "",   // 本棚の下に出す広告
