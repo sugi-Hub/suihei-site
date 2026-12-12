@@ -40,6 +40,13 @@ main{max-width:560px;margin:0 auto;min-height:100vh}
 .plate::before,.plate::after{content:"•";margin:0 6px;opacity:.6}
 .bay{position:relative;height:calc(var(--bh) + 24px);padding:0 6px;display:flex;align-items:flex-end;gap:1px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.25) 22%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.45)),var(--wood) 0 0/1024px auto,#2b1a0d;box-shadow:inset 0 22px 20px -8px #000,inset 16px 0 14px -8px #000,inset -16px 0 14px -8px #000}
 .bay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none;z-index:1}
+.sect{position:relative;z-index:3;height:30px;margin:0 -13px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(rgba(255,226,180,.3),rgba(0,0,0,0) 25%,rgba(0,0,0,.3) 60%,rgba(0,0,0,.6)),var(--wood) -520px 0/1024px auto,#6a4526;box-shadow:0 6px 10px -3px #000c,inset 0 1px 0 rgba(255,230,190,.3);scroll-margin-top:12px}
+.sect .plate{font-size:.74rem}
+.sect .plate b{font-weight:700;margin-left:.4em;letter-spacing:.05em}
+.sect em{font-style:normal;font-size:.68rem;color:#f0dfb4;opacity:.85;letter-spacing:.05em;text-shadow:0 1px 2px #000}
+.lvnav{display:flex;justify-content:center;gap:8px;margin:0 0 14px}
+.lvnav button{background:rgba(0,0,0,.35);color:#f0dfb4;border:1px solid rgba(216,184,102,.5);border-radius:999px;padding:3px 14px;font-size:.82rem}
+.lvnav button span{color:#d9b65e;font-size:.7em;margin-left:.3em}
 .board{position:relative;z-index:3;height:20px;margin:0 -13px;background:linear-gradient(rgba(255,226,180,.38),rgba(255,226,180,.08) 16%,rgba(0,0,0,0) 30%,rgba(0,0,0,.25) 72%,rgba(0,0,0,.6)),var(--wood) -140px 0/1024px auto,#7a5430;box-shadow:0 10px 12px -4px #000d,inset 0 -1px 0 rgba(0,0,0,.6)}
 .plinth{height:28px;margin:0 -20px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,.6)),var(--wood) -300px 0/1024px auto,#4a2f17;border-radius:0 0 3px 3px}
 
@@ -136,6 +143,8 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 .inst button{margin-top:6px;background:linear-gradient(#f6e2a0,#c99a48);color:#2a1a08;border:0;border-radius:8px;padding:6px 14px;font-weight:700}
 .inst .x{background:none;color:#c9b48a;border:0;padding:4px 8px;margin-left:4px;font-weight:400}
 </style>
+<!-- AdSense：審査を申し込むときは、AdSenseの画面に出る「サイトの確認コード」をこの行のすぐ下に貼ると確実です。
+     （config.js に adsenseClient を書くと、同じ内容が自動でも読み込まれます） -->
 </head>
 <body>
 <main id="app" class="room"></main>
@@ -152,6 +161,12 @@ function loadAdsScript(){
  const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";
  sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(SITE.adsenseClient);
  document.head.append(sc);
+}
+/* AdSense：番号が設定されていれば、最初に確認用タグと広告スクリプトを読み込む
+   （サイトの確認・同意メッセージ（CMP）の表示に必要。広告枠が無い画面でも読み込む） */
+if(adsOn()){
+ const m=document.createElement("meta");m.name="google-adsense-account";m.content=SITE.adsenseClient;document.head.append(m);
+ loadAdsScript();
 }
 /* 広告枠：設定が無ければ何も出さない */
 function adHTML(slot){
@@ -170,7 +185,11 @@ const LVN=["","初級","中級","上級"];
 let K=1;function setK(){K=Math.max(.72,Math.min(1,(Math.min(innerWidth,560)-74)/318));document.documentElement.style.setProperty("--bh",(184*K).toFixed(1)+"px");document.documentElement.style.setProperty("--k",K.toFixed(3))}
 setK();addEventListener("resize",()=>{const o=K;setK();if(o!==K&&!busy&&app.className==="room")shelf()});
 const bw=p=>Math.round(p.w*K);
-const SHELVES=[[0,1,2,3,4],[5,6,7,8,9]];
+/* 本棚：難易度ごとに棚を分け、各棚は1段5冊で段を自動で増やす */
+const PER_SHELF=5;
+/* 段数は最小にして、各段の冊数をなるべく均等に（例：11冊→4・4・3） */
+const chunk=(a,n)=>{const r=Math.ceil(a.length/n),out=[];let s=0;for(let k=0;k<r;k++){const m=Math.ceil((a.length-s)/(r-k));out.push(a.slice(s,s+m));s+=m}return out};
+const SECTIONS=[1,2,3].map(lv=>({lv,ids:PUZZLES.map((p,i)=>p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length).map(g=>Object.assign(g,{bays:chunk(g.ids,PER_SHELF)}));
 
 /* ================= 素材（キャンバスで生成するテクスチャ） ================= */
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -243,13 +262,19 @@ function spineHTML(p,i,extra){
 const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><path d="M11 13h12c-2 7-5 9-6 16-1-7-4-9-6-16zM10.5 54c1-6 4-8 6.5-9 2.5 1 5.5 3 6.5 9z" fill="#d8b878"/></svg>`;
 function shelf(){
  app.className="room";
- const bays=SHELVES.map((ids,k)=>`<div class="bay">${ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${k===0?
+ const isDone=i=>{const t=ST[PUZZLES[i].id];return!!(t&&t.done&&!t.gaveup)};
+ let n=0;
+ const deco=()=>(n++)%2===0?
  `<div class="stack"><div class="flat" style="width:calc(58px*var(--k));--c:#4a3420"></div><div class="flat" style="width:calc(64px*var(--k));--c:#2a3a4a"></div><div class="flat" style="width:calc(60px*var(--k));--c:#5a2020"></div></div>`:
- `${HG}<i class="bend"></i>`}</div><div class="board"></div>`).join("");
- const cleared=PUZZLES.filter(p=>ST[p.id]&&ST[p.id].done&&!ST[p.id].gaveup).length;
+ `${HG}<i class="bend"></i>`;
+ const bays=SECTIONS.map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">${LVN[g.lv]}の棚<b>${"✦".repeat(g.lv)}</b></span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
+  g.bays.map(ids=>`<div class="bay">${ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${deco()}</div><div class="board"></div>`).join("")).join("");
+ const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
  app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
-<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot">※ 一部の物語は死などを扱います ・ <a href="/privacy.html">プライバシーポリシー</a>${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
+<nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}">${LVN[g.lv]}<span>${"✦".repeat(g.lv)}</span></button>`).join("")}</nav>
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/howto.html">遊び方</a> ・ <a href="/about.html">このサイトについて</a> ・ <a href="/privacy.html">プライバシーポリシー</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
+ app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
  app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindSnd();
 }
 

@@ -1,13 +1,22 @@
-# S-labo 水平思考クイズ（フォルダなし版）
+# S-labo 水平思考クイズ
 
-すべてのファイルをリポジトリの一番上に置くだけで動く構成です。
-AI判定は `_worker.js`（Cloudflare Pages の advanced mode）が担当します。
+公開URL：https://slabo-bunko.com
 
-## Cloudflare Pages の設定
-- フレームワーク プリセット：なし（None）
-- ビルド コマンド：`exit 0`
-- ビルド出力ディレクトリ：空欄（受け付けない場合は `/`）
-- 変数とシークレット：`OPENAI_API_KEY`（シークレット）
+すべてのファイルをリポジトリの一番上に置くだけで動く構成です（Cloudflare Workers）。
+GitHub に保存（Commit）すると、Cloudflare が自動でビルドして公開します。
 
-## 問題を直すとき
-`puzzles.js`（画面用）と `_worker.js` の中の `PUZZLES`（AI判定用）の両方を同じように直してください。
+## 仕組み
+- `worker.js`：AI判定（`/api/ai`）を担当。それ以外のファイルはそのまま配信
+- `wrangler.jsonc`：Worker の設定
+- `puzzles.js`：問題データ。**画面とAI判定の両方がここを読む**（直すのはここだけでOK）
+- `config.js`：広告・投げ銭・運営者名・お問い合わせ先の設定
+- `howto.html` / `about.html` / `privacy.html`：遊び方・このサイトについて・プライバシーポリシー（共通の見た目は `page.css` / `page.js`）
+- `sw.js`：オフライン対応。ファイルを更新したら `VERSION` の数字を上げる
+
+## Cloudflare の設定
+- Worker 名：suihei-site
+- 設定 → ランタイム変数とシークレット：`OPENAI_API_KEY`（シークレット）
+  - ※「ビルド」側の変数ではなく、ランタイム側に登録する
+
+## 問題を追加するとき
+`puzzles.js` に1件追加するだけ。`lv`（1=初級／2=中級／3=上級）に合わせて、本棚の棚に自動で並びます。
