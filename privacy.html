@@ -7,24 +7,28 @@
 <meta name="theme-color" content="#140c06">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <style>
-:root{--bg:#ebdfb9;--tx:#2a1f12;--sub:#6e5a3c;--bd:#b49a62;--ac:#2d4a7c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee}}
-:root[data-theme="dark"]{--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee}
+:root{--bg:#ebdfb9;--tx:#2a1f12;--sub:#6e5a3c;--bd:#b49a62;--ac:#2d4a7c;--cell:rgba(255,250,235,.5);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}}
+:root[data-theme="dark"]{--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.9}
-main{max-width:640px;margin:0 auto;padding:24px 16px 56px}
+main{max-width:680px;margin:0 auto;padding:24px 16px 56px}
 h1{font-size:1.35rem;border-bottom:2px solid var(--bd);padding-bottom:8px}
-h2{font-size:1.05rem;margin:26px 0 6px;color:var(--ac)}
+h2{font-size:1.05rem;margin:28px 0 6px;color:var(--ac)}
 p,li{font-size:.95rem}
 .sub{color:var(--sub);font-size:.85rem}
-a{color:var(--ac)}
+a{color:var(--ac);overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:520px}
+th,td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:left;background:var(--cell)}
+th{font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <p><a href="/">← 本棚へ戻る</a></p>
 <h1>プライバシーポリシー</h1>
-<p class="sub">制定日：【2026年12月12日】　運営者：【sugi】</p>
+<p class="sub">制定日：【2026年12月11日】　最終改定日：【2026年12月12日】　運営者：【sugi】</p>
 
 <p>「S-labo水平思考クイズ」（以下「本サービス」）は、利用者の情報を次のとおり取り扱います。本サービスは会員登録を必要とせず、氏名・メールアドレスなどの個人情報をお尋ねしません。</p>
 
@@ -36,13 +40,33 @@ a{color:var(--ac)}
 <p>遊んだ記録（質問の履歴、ヒント、正解した問題、効果音のオン・オフなど）は、利用者のブラウザ内（ローカルストレージ）にのみ保存され、運営者には送信されません。ブラウザのデータを消去すると記録も消えます。また、オフラインでも遊べるよう、ページのファイルをブラウザ内に保存（キャッシュ）します。</p>
 
 <h2>3. アクセス情報</h2>
-<p>短時間に大量の利用があった場合に制限をかけるため、サーバーは接続元の IP アドレスを一時的に使用します。また、本サービスは Cloudflare, Inc. のサービス上で運営されており、同社が通信の安全確保のためにアクセス情報を処理する場合があります。文字の表示に Google Fonts を利用しているため、フォントの読み込み時に Google がアクセス情報を受け取る場合があります。</p>
+<p>短時間に大量の利用があった場合に制限をかけるため、サーバーは接続元の IP アドレスを一時的に使用します。本サービスは Cloudflare, Inc. のサービス上で運営されており、同社が配信と通信の安全確保のためにアクセス情報を処理する場合があります。</p>
 
-<h2>4. 内容についての注意</h2>
+<h2>4. 広告について</h2>
+<p>本サービスでは、第三者配信の広告サービス「Google AdSense」を利用する場合があります。広告配信事業者である Google などは、利用者の興味に応じた広告を表示するために Cookie（クッキー）などを使用することがあります。Cookie により、利用者の本サービスや他のサイトへの過去のアクセス情報に基づいて広告が配信されることがあります。</p>
+<ul>
+<li>パーソナライズ広告は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google の広告設定</a>で無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a> で、第三者配信事業者の Cookie を無効にできます。</li>
+<li>Google による情報の使われ方は、<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">広告に関する Google のポリシー</a>をご覧ください。</li>
+</ul>
+<p>広告に表示される商品やサービスの内容について、運営者は責任を負いません。お問い合わせは各広告主へお願いします。</p>
+
+<h2>5. 応援（投げ銭）について</h2>
+<p>「作者を応援する」ボタンは、外部の応援・支援サービスのページへのリンクです。ボタンを押すまで、そのサービスに情報は送られません。支払いや登録はそのサービス上で行われ、その取り扱いは各サービスの規約・プライバシーポリシーに従います。</p>
+
+<h2>6. 外部への情報送信（利用者情報の外部送信について）</h2>
+<p>本サービスのページを表示すると、次の事業者に利用者の情報が送信される場合があります。</p>
+<div class="tbl"><table>
+<tr><th>送信先</th><th>送信される情報</th><th>目的</th><th>詳細</th></tr>
+<tr><td>Google LLC（Google Fonts）</td><td>IPアドレス、ブラウザの種類、閲覧したページの情報</td><td>文字（フォント）の表示</td><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">プライバシーポリシー</a></td></tr>
+<tr><td>Google LLC（Google AdSense）※広告を表示している場合</td><td>Cookie等の識別子、IPアドレス、端末・ブラウザの情報、閲覧したページの情報</td><td>広告の配信、広告の効果測定、不正防止</td><td><a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">広告に関するポリシー</a></td></tr>
+</table></div>
+
+<h2>7. 内容についての注意</h2>
 <p>一部の物語は、死や事故などを題材にしています。AI による判定はまれに誤ることがあります。</p>
 
-<h2>5. 改定</h2>
+<h2>8. 改定</h2>
 <p>本ポリシーは必要に応じて改定することがあります。重要な変更はこのページでお知らせします。</p>
+
 
 </main>
 </body>
