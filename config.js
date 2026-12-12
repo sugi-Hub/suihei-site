@@ -6,7 +6,7 @@
 export const SITE = {
   // 応援（投げ銭）ページのURL。https:// から始まるもの
   //   例: "https://buymeacoffee.com/あなたのID" / "https://ko-fi.com/あなたのID" / OFUSE のページURL
-  tipUrl: "",
+  tipUrl: "https://ofuse.me/cffd90db",
 
   // 応援ボタンに表示する文字
   tipLabel: "☕ 作者を応援する",
