@@ -21,9 +21,9 @@ export const SITE = {
   adSlotResult: "",  // 正解した後の画面に出す広告
 
   // ページ下などに表示する運営者名（任意）
-  operator: "",
+  operator: "S-labo",
 
   // お問い合わせ先（任意）。メールアドレス、または https:// から始まるフォームのURL
   //   「このサイトについて」「プライバシーポリシー」に表示されます
-  contact: ""
+  contact: "sugilabo.games@gmail.com"
 };
