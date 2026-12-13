@@ -6,10 +6,10 @@
     "directory": ".",
     "binding": "ASSETS"
   },
-  // 1日の質問回数を数える保存場所（デプロイ時に自動で作られる）
+  // 保存場所（デプロイ時に自動で作られる）。QUOTA：質問回数／POSTS：みんなの投稿
   "durable_objects": {
-    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]
+    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }, { "name": "POSTS", "class_name": "Posts" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }, { "tag": "v2", "new_sqlite_classes": ["Posts"] }],
   "observability": { "enabled": true }
 }

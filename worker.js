@@ -5,7 +5,9 @@
  * ・問題データは puzzles.js から読み込みます。問題を直す・増やすときは puzzles.js だけ直せばOK。
  */
 import { PUZZLES } from "./puzzles.js";
-import { openQuestion, OPEN_Q_MSG } from "./qcheck.js";  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
+import { openQuestion, OPEN_Q_MSG } from "./qcheck.js";
+import { Posts, handlePosts, getUgcPuzzle, sharePage } from "./posts.js";
+export { Posts };  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
 
 
 
@@ -173,16 +175,17 @@ async function callClaude(env, model, prompt) {
   return parseJSON((out.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
 }
 
-async function onRequestPost({ request, env }) {
-  // 他のサイトから勝手に呼ばれないようにする（同じサイト＋許可したオリジンのみ）
+// 他のサイトから勝手に呼ばれないようにする（同じサイト＋許可したオリジンのみ）
+function originOk(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
-  if (origin) {
-    const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
-    let ok = false;
-    try { ok = new URL(origin).host === url.host || allowed.includes(origin); } catch {}
-    if (!ok) return json({ error: "forbidden" }, 403);
-  }
+  if (!origin) return true;
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  try { return new URL(origin).host === url.host || allowed.includes(origin); } catch { return false; }
+}
+
+async function onRequestPost({ request, env }) {
+  if (!originOk(request, env)) return json({ error: "forbidden" }, 403);
   const provider = (env.AI_PROVIDER || (env.OPENAI_API_KEY ? "openai" : "anthropic")).toLowerCase();
   if (provider === "openai" ? !env.OPENAI_API_KEY : !env.ANTHROPIC_API_KEY) return json({ error: "not_configured" }, 503);
 
@@ -210,7 +213,8 @@ async function onRequestPost({ request, env }) {
   }
   if (kind === "ask" && env.QUOTA && !okCid(cid)) return json({ error: "bad_request" }, 400);
 
-  const p = PUZZLES.find((x) => x.id === (body && body.id));
+  let p = PUZZLES.find((x) => x.id === (body && body.id));
+  if (!p && pid.startsWith("u_")) { try { p = await getUgcPuzzle(env, pid, cid); } catch (e) { console.error("ugc get", e); } }
   if (!p || !prompts[kind]) return json({ error: "bad_request" }, 400);
 
   const b = {
@@ -278,6 +282,14 @@ async function onRequestPost({ request, env }) {
 }
 
 
+/* 投稿のAI事前チェック（判定用のモデルを使う） */
+async function reviewCall(env, prompt) {
+  const provider = (env.AI_PROVIDER || (env.OPENAI_API_KEY ? "openai" : "anthropic")).toLowerCase();
+  if (provider === "openai" ? !env.OPENAI_API_KEY : !env.ANTHROPIC_API_KEY) throw new Error("not_configured");
+  const model = env.MODEL_JUDGE || (provider === "openai" ? "gpt-5.4-mini" : "claude-sonnet-5-5");
+  return (provider === "openai" ? callOpenAI : callClaude)(env, model, prompt);
+}
+
 /* ===== 質問回数の上限（ヒント・解答は数えない） =====
  * 1問につき人ごと（ブラウザに保存したID）で PUZZLE_ASK_LIMIT 回（既定20）。
  * 人ごとの1日の合計 DAILY_CLIENT_LIMIT 回（既定200）、同じ接続元（IP）全体で DAILY_IP_LIMIT 回（既定400）まで。
@@ -317,6 +329,17 @@ export default {
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
       return onRequestPost({ request, env, ctx });
     }
+    if (url.pathname === "/api/posts") {
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!originOk(request, env)) return json({ error: "forbidden" }, 403);
+      const ip = request.headers.get("CF-Connecting-IP") || "local";
+      if (rateLimited("posts:" + ip, 40)) return json({ error: "rate_limited" }, 429);
+      if (Number(request.headers.get("content-length") || 0) > 64000) return json({ error: "bad_request" }, 413);
+      return handlePosts(request, env, { json, review: (prompt) => reviewCall(env, prompt) });
+    }
+    // 共有ページ：/q/問題ID
+    const sq = url.pathname.match(/^\/q\/([a-z0-9_-]{1,40})\/?$/);
+    if (sq && request.method === "GET") return sharePage(request, env, sq[1], PUZZLES);
     // サーバー用のファイルを配信しない設定は .assetsignore に書く
     // （ファイルが見つかると、ここを通らずにそのまま配信されるため）
     return env.ASSETS.fetch(request);

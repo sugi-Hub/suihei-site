@@ -2,9 +2,9 @@
  * ・本棚・演出・効果音・問題データはオフラインでも動くように保存
  * ・AI（/api/）は保存しない（常にネット経由）
  * ・内容を更新したら VERSION の数字を上げると、確実に新しい版へ切り替わる */
-const VERSION = "suihei-v14";
+const VERSION = "suihei-v15";
 /* ページは「/howto」のように .html なしで保存する（サイト側で .html 付きは .html なしへ転送されるため） */
-const SHELL = ["/", "/puzzles.js", "/qcheck.js", "/config.js", "/privacy", "/howto", "/about", "/page.css", "/page.js", "/manifest.webmanifest",
+const SHELL = ["/", "/puzzles.js", "/qcheck.js", "/config.js", "/privacy", "/howto", "/about", "/terms", "/tokushoho", "/page.css", "/page.js", "/manifest.webmanifest",
   "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-64.png", "/gate.webp?v=2"];
 
 const pageKey = (url) => {
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate") {
     const key = pageKey(url);
     e.respondWith(fetch(req).then((res) => {
-      if (res.ok && !res.redirected && res.type === "basic" && url.origin === location.origin) {
+      if (res.ok && !res.redirected && res.type === "basic" && url.origin === location.origin && !/^\/(q\/|admin)/.test(url.pathname)) {
         const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy));
       }
       return res;

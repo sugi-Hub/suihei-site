@@ -25,5 +25,9 @@ export const SITE = {
 
   // お問い合わせ先（任意）。メールアドレス、または https:// から始まるフォームのURL
   //   「このサイトについて」「プライバシーポリシー」に表示されます
-  contact: "sugilabo.games@gmail.com"
+  contact: "sugilabo.games@gmail.com",
+
+  // 特定商取引法に基づく表記（/tokushoho）に出す内容。空なら「開始前に記載します」と表示
+  legalName: "",   // 販売事業者・運営責任者の氏名（本名）
+  subPrice: ""     // 販売価格（例："月額480円（税込）"）
 };

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>問題を投稿する｜S-labo水平思考クイズ</title>
+<meta name="description" content="S-labo水平思考クイズに、自分で作った水平思考クイズの問題を投稿できます。">
+<meta name="theme-color" content="#140c06">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<style>
+:root{--bg:#ebdfb9;--tx:#2a1f12;--sub:#6e5a3c;--bd:#b49a62;--ac:#2d4a7c;--cell:rgba(255,250,235,.5);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}}
+:root[data-theme="dark"]{--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.9}
+main{max-width:680px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.35rem;border-bottom:2px solid var(--bd);padding-bottom:8px}
+h2{font-size:1.05rem;margin:28px 0 6px;color:var(--ac)}
+p,li{font-size:.95rem}
+.sub{color:var(--sub);font-size:.85rem}
+a{color:var(--ac);overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:520px}
+th,td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:left;background:var(--cell)}
+th{font-weight:700}
+.card{border:1px solid var(--bd);background:var(--cell);border-radius:6px;padding:8px 14px;margin:12px 0}
+label{display:block;font-weight:700;margin:16px 0 4px;font-size:.95rem}
+label small,.hint{font-weight:400;color:var(--sub);font-size:.8rem}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--cell);color:var(--tx)}
+textarea{min-height:5.5em;resize:vertical}
+.cnt{text-align:right;font-size:.75rem;color:var(--sub)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:220px;overflow-y:auto;padding:6px;border:1px solid var(--bd);border-radius:6px;background:#2a2118}
+.icons button{aspect-ratio:1;border:2px solid transparent;border-radius:6px;background:#3a2c1c;padding:4px;cursor:pointer}
+.icons button[aria-pressed=true]{border-color:#f0d890;background:#5a4426}
+.icons svg{width:100%;height:100%}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:38px;height:38px;border-radius:6px;border:3px solid transparent;cursor:pointer}
+.colors button[aria-pressed=true]{border-color:#f0d890;box-shadow:0 0 0 1px #000}
+.btn{font:inherit;padding:9px 18px;border-radius:6px;border:1px solid var(--bd);background:var(--cell);color:var(--tx);cursor:pointer}
+.btn.pri{background:#2d4a7c;color:#fff;border-color:#2d4a7c}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.msg{margin:10px 0;font-weight:700}
+.err{color:#b33a2a}
+.mine{list-style:none;padding:0}
+.mine li{border-bottom:1px dashed var(--bd);padding:8px 0}
+.st{display:inline-block;font-size:.75rem;padding:0 8px;border-radius:999px;border:1px solid var(--bd);margin-left:6px}
+.st.approved{background:#3f7a3a;color:#fff;border-color:#3f7a3a}
+.st.pending{background:#c9a24e;color:#2a1f12}
+.st.rejected,.st.removed,.st.hidden{background:#a63a2a;color:#fff;border-color:#a63a2a}
+.pv{display:flex;gap:14px;align-items:center}
+.pv .bk{width:54px;height:150px;border-radius:3px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;color:#f0d890;font-size:.85rem;box-shadow:inset -6px 0 10px rgba(0,0,0,.4)}
+.pv .cov{width:96px;height:130px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f0d890;font-size:.8rem;padding:6px;text-align:center}
+.pv .cov svg{width:56px;height:56px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← 本棚へ戻る</a></p>
+<h1>✒ 問題を投稿する</h1>
+<p>自分で作った水平思考クイズを投稿できます。AI による確認と運営の審査のあと、本棚の「みんなの投稿」に並びます。投稿の前に<a href="/terms">利用規約</a>をお読みください。</p>
+
+<div id="gate" class="card">読み込み中…</div>
+
+<form id="f" hidden autocomplete="off">
+<label for="title">題名 <small>（9文字まで。本の背表紙に入ります）</small></label>
+<input type="text" id="title" maxlength="9" required>
+
+<label for="pen">作者名（ペンネーム） <small>（12文字まで。本名は書かないでください）</small></label>
+<input type="text" id="pen" maxlength="12" placeholder="名無しの作者">
+
+<label for="story">問題文 <small>（プレイヤーに見せる状況。20〜300文字）</small></label>
+<textarea id="story" maxlength="300" placeholder="例：雨の日、男は傘を持って家を出たのに、帰ってきたときにはびしょ濡れだった。なぜだろう？"></textarea>
+<div class="cnt" data-for="story"></div>
+
+<label for="truth">真相 <small>（答え。プレイヤーには解いたあとに見せます。30〜800文字）</small></label>
+<textarea id="truth" maxlength="800" style="min-height:8em"></textarea>
+<div class="cnt" data-for="truth"></div>
+
+<label>正解に必要な要点 <small>（1〜3個。AIが解答の正誤をこれで判定します）</small></label>
+<input type="text" id="key1" maxlength="100" placeholder="要点1（必須）"><input type="text" id="key2" maxlength="100" placeholder="要点2（任意）" style="margin-top:6px"><input type="text" id="key3" maxlength="100" placeholder="要点3（任意）" style="margin-top:6px">
+
+<label for="accept">判定の許容範囲 <small>（任意。どこまで言えたら正解にするか）</small></label>
+<input type="text" id="accept" maxlength="200" placeholder="例：「傘を貸した」と言えれば正解。誰に貸したかまでは不要。">
+
+<label for="facts">確定事項 <small>（5〜25行。AIが質問に答えるときの根拠）</small></label>
+<p class="hint">1行に1つ、「〜 → はい」「〜 → いいえ」「〜 → 関係ない」の形で書きます。プレイヤーが聞きそうなことを多めに書くほど、AIの答えが安定します。</p>
+<textarea id="facts" style="min-height:10em" placeholder="男は傘を人に貸した → はい
+傘は盗まれた → いいえ
+男は駅に行った → はい
+傘は壊れた → いいえ
+天気予報 → 関係ない"></textarea>
+<div class="cnt" data-for="facts"></div>
+
+<label>ヒント <small>（1〜3個。だんだん具体的に）</small></label>
+<input type="text" id="hint1" maxlength="80" placeholder="ヒント1（必須）"><input type="text" id="hint2" maxlength="80" placeholder="ヒント2（任意）" style="margin-top:6px"><input type="text" id="hint3" maxlength="80" placeholder="ヒント3（任意）" style="margin-top:6px">
+
+<label for="lv">難易度（作者の目安）</label>
+<select id="lv"><option value="1">★1 やさしい</option><option value="2">★2</option><option value="3" selected>★3 ふつう</option><option value="4">★4</option><option value="5">★5 むずかしい</option></select>
+
+<label>表紙の絵</label>
+<div class="icons" id="icons" role="group" aria-label="表紙の絵"></div>
+<label>表紙の色</label>
+<div class="colors" id="colors" role="group" aria-label="表紙の色"></div>
+
+<label>見本</label>
+<div class="pv" id="pv"></div>
+
+<label style="font-weight:400"><input type="checkbox" id="agree"> <a href="/terms" target="_blank">利用規約</a>に同意し、自分で作った問題であることを確認しました</label>
+<div class="row"><button class="btn pri" type="submit" id="send">投稿する</button></div>
+<div class="msg" id="msg" role="status"></div>
+</form>
+
+<h2>あなたの投稿</h2>
+<p class="hint">審査には数日かかることがあります。ブラウザのデータを消すと、ここに表示されなくなります。</p>
+<ul class="mine" id="mine"><li>読み込み中…</li></ul>
+
+<p class="sub" style="margin-top:32px"><a href="/terms">利用規約</a> ・ <a href="/tokushoho">特定商取引法に基づく表記</a> ・ <a href="/privacy">プライバシーポリシー</a></p>
+</main>
+<script type="module">
+import {ICON} from "./puzzles.js";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLORS=[["#5a2a2a","#3a1a1a"],["#2a3a5a","#18233a"],["#2f4a33","#1d2b1e"],["#4a3a22","#2e2414"],["#3e2a4a","#26182e"],["#22464a","#142b2e"],["#5a4a2a","#3a2f18"],["#3a3a3a","#222222"]];
+let CID="";try{CID=localStorage.getItem("slabo-cid")||"";if(!/^[A-Za-z0-9_-]{8,64}$/.test(CID)){CID=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g,"");localStorage.setItem("slabo-cid",CID)}}catch(e){}
+async function api(body){
+ const r=await fetch("/api/posts",{method:"POST",headers:{"content-type":"application/json","X-Client-Id":CID},body:JSON.stringify(body)});
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok||!d){const e=new Error("http");e.code=(d&&d.error)||("http_"+r.status);e.message2=d&&d.message;throw e}
+ return d;
+}
+const ST={pending:"審査中",approved:"公開中",hidden:"非公開（通報により運営が確認中）",rejected:"掲載見送り",removed:"運営により非公開"};
+let icon="book",color=1;
+const icons=$("#icons");
+icons.innerHTML=Object.keys(ICON).map(k=>`<button type="button" data-k="${k}" aria-label="${k}" aria-pressed="${k===icon}">${ICON[k]}</button>`).join("");
+icons.onclick=e=>{const b=e.target.closest("button");if(!b)return;icon=b.dataset.k;icons.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pv();keep()};
+const cols=$("#colors");
+cols.innerHTML=COLORS.map((c,k)=>`<button type="button" data-k="${k}" aria-label="色${k+1}" aria-pressed="${k===color}" style="background:${c[0]}"></button>`).join("");
+cols.onclick=e=>{const b=e.target.closest("button");if(!b)return;color=+b.dataset.k;cols.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pv();keep()};
+function pv(){
+ const [c,lab]=COLORS[color],t=$("#title").value||"題名";
+ $("#pv").innerHTML=`<div class="bk" style="background:linear-gradient(90deg,${lab},${c} 30%,${c} 70%,${lab})">${esc(t)}</div><div class="cov" style="background:${c}">${ICON[icon]||""}<b>${esc(t)}</b><span>${"★".repeat(+$("#lv").value)}</span></div>`;
+}
+const F=["title","pen","story","truth","key1","key2","key3","accept","facts","hint1","hint2","hint3","lv"];
+function counts(){document.querySelectorAll(".cnt").forEach(el=>{const v=$("#"+el.dataset.for).value;el.textContent=el.dataset.for==="facts"?v.split("\n").filter(x=>x.trim()).length+" 行":[...v].length+" 文字"})}
+function keep(){try{const d={icon,color};F.forEach(k=>d[k]=$("#"+k).value);localStorage.setItem("slabo-draft",JSON.stringify(d))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("slabo-draft")||"null");if(d){F.forEach(k=>{if(d[k]!=null)$("#"+k).value=d[k]});if(ICON[d.icon])icon=d.icon;if(COLORS[d.color])color=d.color;icons.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===icon));cols.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.k===color))}}catch(e){}
+$("#f").addEventListener("input",()=>{counts();pv();keep()});counts();pv();
+
+$("#f").onsubmit=async e=>{
+ e.preventDefault();const m=$("#msg");m.className="msg";
+ const post={title:$("#title").value,pen:$("#pen").value,story:$("#story").value,truth:$("#truth").value,key:[$("#key1").value,$("#key2").value,$("#key3").value],accept:$("#accept").value,facts:$("#facts").value,hints:[$("#hint1").value,$("#hint2").value,$("#hint3").value],lv:+$("#lv").value,icon,color,agree:$("#agree").checked};
+ $("#send").disabled=true;m.textContent="送信中…（AIが内容を確認しています。30秒ほどかかることがあります）";
+ try{await api({op:"submit",post});m.textContent="投稿を受け付けました。審査が終わると本棚に並びます。";localStorage.removeItem("slabo-draft");$("#f").reset();counts();pv();load()}
+ catch(err){m.className="msg err";m.textContent=err.code==="invalid"?err.message2:err.code==="post_limit"?"今日の投稿はここまでです（1日3問まで）。":err.code==="too_many_pending"?"審査待ちの投稿が多いため、審査が進むまでお待ちください。":err.code==="members_only"?"投稿はサブスク会員だけが使えます。":"送信できませんでした。時間をおいてもう一度お試しください。"}
+ finally{$("#send").disabled=false}
+};
+async function load(){
+ let d;
+ try{d=await api({op:"me"})}catch(e){$("#gate").textContent="読み込めませんでした。時間をおいて開き直してください。";$("#mine").innerHTML="";return}
+ if(d.member){$("#gate").hidden=true;$("#f").hidden=false}
+ else $("#gate").innerHTML=`<b>問題の投稿は、サブスク会員だけが使える機能です。</b><br>サブスクは現在準備中です。始まったらこのページでお知らせします。<br><span class="sub">あなたの投稿者番号：${esc(CID)}</span>`;
+ $("#mine").innerHTML=d.posts.length?d.posts.map(p=>`<li><b>${esc(p.title)}</b><span class="st ${p.status}">${ST[p.status]||p.status}</span>${p.reason?`<div class="hint">運営より：${esc(p.reason)}</div>`:""}<div class="row"><a class="btn" href="/q/${p.id}">${p.status==="approved"?"開く":"試し遊び"}</a><button class="btn" data-del="${p.id}">削除</button></div></li>`).join(""):"<li class='hint'>まだ投稿はありません。</li>";
+}
+$("#mine").onclick=async e=>{
+ const b=e.target.closest("[data-del]");if(!b)return;
+ if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="本当に削除する（元に戻せません）";return}
+ b.disabled=true;
+ try{await api({op:"delete",id:b.dataset.del});load()}catch(err){b.textContent="削除できませんでした";b.disabled=false}
+};
+load();
+</script>
+</body>
+</html>

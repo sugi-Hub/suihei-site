@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>管理画面｜S-labo水平思考クイズ</title>
+<meta name="robots" content="noindex,nofollow">
+
+<meta name="theme-color" content="#140c06">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<style>
+:root{--bg:#ebdfb9;--tx:#2a1f12;--sub:#6e5a3c;--bd:#b49a62;--ac:#2d4a7c;--cell:rgba(255,250,235,.5);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}}
+:root[data-theme="dark"]{--bg:#2a2118;--tx:#efe3c6;--sub:#b8a57f;--bd:#6b5a3a;--ac:#8fb0ee;--cell:rgba(255,235,190,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;line-height:1.9}
+main{max-width:680px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.35rem;border-bottom:2px solid var(--bd);padding-bottom:8px}
+h2{font-size:1.05rem;margin:28px 0 6px;color:var(--ac)}
+p,li{font-size:.95rem}
+.sub{color:var(--sub);font-size:.85rem}
+a{color:var(--ac);overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:520px}
+th,td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:left;background:var(--cell)}
+th{font-weight:700}
+.card{border:1px solid var(--bd);background:var(--cell);border-radius:6px;padding:8px 14px;margin:12px 0}
+label{display:block;font-weight:700;margin:16px 0 4px;font-size:.95rem}
+label small,.hint{font-weight:400;color:var(--sub);font-size:.8rem}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--cell);color:var(--tx)}
+textarea{min-height:5.5em;resize:vertical}
+.cnt{text-align:right;font-size:.75rem;color:var(--sub)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:220px;overflow-y:auto;padding:6px;border:1px solid var(--bd);border-radius:6px;background:#2a2118}
+.icons button{aspect-ratio:1;border:2px solid transparent;border-radius:6px;background:#3a2c1c;padding:4px;cursor:pointer}
+.icons button[aria-pressed=true]{border-color:#f0d890;background:#5a4426}
+.icons svg{width:100%;height:100%}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:38px;height:38px;border-radius:6px;border:3px solid transparent;cursor:pointer}
+.colors button[aria-pressed=true]{border-color:#f0d890;box-shadow:0 0 0 1px #000}
+.btn{font:inherit;padding:9px 18px;border-radius:6px;border:1px solid var(--bd);background:var(--cell);color:var(--tx);cursor:pointer}
+.btn.pri{background:#2d4a7c;color:#fff;border-color:#2d4a7c}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.msg{margin:10px 0;font-weight:700}
+.err{color:#b33a2a}
+.mine{list-style:none;padding:0}
+.mine li{border-bottom:1px dashed var(--bd);padding:8px 0}
+.st{display:inline-block;font-size:.75rem;padding:0 8px;border-radius:999px;border:1px solid var(--bd);margin-left:6px}
+.st.approved{background:#3f7a3a;color:#fff;border-color:#3f7a3a}
+.st.pending{background:#c9a24e;color:#2a1f12}
+.st.rejected,.st.removed,.st.hidden{background:#a63a2a;color:#fff;border-color:#a63a2a}
+.pv{display:flex;gap:14px;align-items:center}
+.pv .bk{width:54px;height:150px;border-radius:3px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;color:#f0d890;font-size:.85rem;box-shadow:inset -6px 0 10px rgba(0,0,0,.4)}
+.pv .cov{width:96px;height:130px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f0d890;font-size:.8rem;padding:6px;text-align:center}
+.pv .cov svg{width:56px;height:56px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button[aria-pressed=true]{background:#2d4a7c;color:#fff}
+.item{border:1px solid var(--bd);border-radius:6px;padding:10px 14px;margin:12px 0;background:var(--cell)}
+.item h3{margin:0 0 4px;font-size:1.05rem}
+.item dl{margin:6px 0;font-size:.9rem}.item dt{font-weight:700;color:var(--ac);margin-top:6px}.item dd{margin:0 0 0 1em;white-space:pre-wrap}
+.ai{border-left:4px solid #c9a24e;padding:4px 10px;margin:8px 0;font-size:.88rem}
+.ai.ok{border-color:#3f7a3a}.ai.ng{border-color:#a63a2a}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← 本棚へ戻る</a></p>
+<h1>管理画面</h1>
+<div id="login" class="card"><label for="tok">合言葉（Cloudflare に登録した ADMIN_TOKEN）</label><input type="text" id="tok" autocomplete="off"><div class="row"><button class="btn pri" id="go">開く</button></div><div class="msg err" id="lmsg"></div></div>
+<div id="app" hidden>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<h2>サブスク会員（テスト用の手動登録）</h2>
+<p class="hint">サブスクの決済ができるまでは、ここで会員を登録します。投稿者番号は、投稿ページの下に表示されます。期限を空にすると無期限です。</p>
+<div class="row"><input type="text" id="mcid" placeholder="投稿者番号" style="flex:2"><input type="text" id="muntil" placeholder="期限 2027-01-31（任意）" style="flex:1"><input type="text" id="mnote" placeholder="メモ" style="flex:1"><button class="btn pri" id="madd">登録</button></div>
+<ul class="mine" id="members"></ul>
+</div>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TOK="";try{TOK=sessionStorage.getItem("slabo-admin")||""}catch(e){}
+async function api(body){
+ const r=await fetch("/api/posts",{method:"POST",headers:{"content-type":"application/json","X-Admin-Token":TOK,"X-Client-Id":"admin-console"},body:JSON.stringify(body)});
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok||!d){const e=new Error("http");e.code=(d&&d.error)||("http_"+r.status);throw e}
+ return d;
+}
+const TABS=[["pending","審査待ち"],["hidden","通報で非公開"],["approved","公開中"],["rejected","掲載見送り"],["removed","運営が非公開"]];
+const KIND={inappropriate:"不適切",copyright:"著作権",broken:"成り立たない",other:"その他"};
+let tab="pending";
+async function show(){
+ let d;try{d=await api({op:"admin_list",status:tab})}catch(e){if(e.code==="forbidden"){$("#app").hidden=true;$("#login").hidden=false;$("#lmsg").textContent="合言葉が違います。"}return}
+ $("#login").hidden=true;$("#app").hidden=false;
+ $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="btn" data-t="${k}" aria-pressed="${k===tab}">${l}（${d.counts[k]||0}）</button>`).join("");
+ $("#list").innerHTML=d.posts.length?d.posts.map(p=>{const x=p.data,a=p.ai||{};return `<div class="item" data-id="${p.id}">
+<h3>${esc(x.title)} <span class="sub">★${x.lv} ／ 作：${esc(x.pen)} ／ ${new Date(p.created).toLocaleString("ja-JP")}</span></h3>
+<div class="ai ${a.verdict||""}"><b>AIの確認：${{ok:"問題なし",fix:"直せば掲載可",ng:"掲載不可",error:"確認できず"}[a.verdict]||"なし"}</b>${a.suggest_lv?`（難易度の目安 ★${a.suggest_lv}）`:""}<br>${esc(a.summary||"")}${(a.problems||[]).length?"<ul>"+a.problems.map(q=>`<li>${esc(q)}</li>`).join("")+"</ul>":""}</div>
+${p.reports?`<div class="ai ng"><b>通報 ${p.reports}件</b><ul>${p.reportList.map(r=>`<li>${KIND[r.kind]||r.kind}：${esc(r.text)}</li>`).join("")}</ul></div>`:""}
+${p.reason?`<p class="hint">投稿者へのメッセージ：${esc(p.reason)}</p>`:""}
+<dl><dt>問題文</dt><dd>${esc(x.story)}</dd><dt>真相</dt><dd>${esc(x.truth)}</dd><dt>要点</dt><dd>${x.key.map(esc).join("\n")}</dd><dt>許容範囲</dt><dd>${esc(x.accept)}</dd><dt>確定事項</dt><dd>${x.facts.map(esc).join("\n")}</dd><dt>ヒント</dt><dd>${x.hints.map(esc).join("\n")}</dd></dl>
+<p class="sub">投稿者番号：${esc(p.cid)}</p>
+<div class="row"><select class="lv">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===x.lv?"selected":""}>★${n}</option>`).join("")}</select>
+<input type="text" class="reason" placeholder="投稿者へのメッセージ（却下・非公開の理由など）" style="flex:1;min-width:200px"></div>
+<div class="row">${p.status!=="approved"?`<button class="btn pri" data-a="approved">承認して公開</button>`:""}${p.status==="pending"?`<button class="btn" data-a="rejected">掲載見送り</button>`:""}${p.status!=="removed"&&p.status!=="pending"&&p.status!=="rejected"?`<button class="btn" data-a="removed">非公開にする</button>`:""}<a class="btn" href="/q/${p.id}" target="_blank">開く</a><button class="btn" data-a="delete">完全に削除</button></div></div>`}).join(""):"<p class='hint'>ありません。</p>";
+ members();
+}
+async function members(){
+ try{const d=await api({op:"member_list"});$("#members").innerHTML=d.members.map(m=>`<li>${esc(m.cid)} <span class="sub">期限：${m.until||"なし"} ／ ${esc(m.note||"")}</span> <button class="btn" data-m="${esc(m.cid)}">解除</button></li>`).join("")||"<li class='hint'>まだいません。</li>"}catch(e){}
+}
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;show()}};
+$("#list").onclick=async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const it=b.closest(".item"),id=it.dataset.id,a=b.dataset.a;
+ if(a==="delete"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="本当に削除（元に戻せません）";return}await api({op:"admin_delete",id});return show()}
+ b.disabled=true;
+ try{await api({op:"admin_set",id,status:a,lv:+it.querySelector(".lv").value,reason:it.querySelector(".reason").value});show()}catch(err){b.disabled=false;b.textContent="失敗："+err.code}
+};
+$("#madd").onclick=async()=>{try{await api({op:"member_set",cid:$("#mcid").value.trim(),until:$("#muntil").value.trim(),note:$("#mnote").value});$("#mcid").value="";members()}catch(e){$("#mnote").value="登録できませんでした："+e.code}};
+$("#members").onclick=async e=>{const b=e.target.closest("[data-m]");if(!b)return;await api({op:"member_delete",cid:b.dataset.m});members()};
+$("#go").onclick=()=>{TOK=$("#tok").value.trim();try{sessionStorage.setItem("slabo-admin",TOK)}catch(e){}show()};
+if(TOK)show();
+</script>
+</body>
+</html>

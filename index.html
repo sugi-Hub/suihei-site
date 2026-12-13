@@ -16,6 +16,8 @@
 <meta property="og:title" content="S-labo水平思考クイズ">
 <meta property="og:description" content="本棚から一冊を選んで、物語の真相を推理する水平思考クイズ。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://slabo-bunko.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
 <link rel="preload" as="image" href="/gate.webp?v=2" type="image/webp">
 <style>
@@ -135,6 +137,10 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 .msg{min-height:1.6em;color:var(--sub);font-size:.92rem;margin:4px 0}
 .res{text-align:center}.big{font-size:2rem}
 #set,#ansbox{display:none}#set.on,#ansbox.on{display:block}
+.story .by{display:block;text-align:right;color:var(--sub);font-size:.78rem;margin-top:4px}
+#repbox select,#repbox textarea{width:100%;margin:6px 0;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--paper);color:var(--tx)}
+#setmsg,#shrmsg{font-size:.85rem}
+#set .row,#play .row{flex-wrap:wrap}
 .foot{margin:18px 0 0;text-align:center;color:#c9b48a;opacity:.75;font-size:.78rem}
 .foot a{color:#e8d3a0}
 /* ===== スタート画面（月夜の館） ===== */
@@ -176,7 +182,7 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 <body>
 <main id="app" class="room"></main>
 <script type="module">
-import {PUZZLES} from "./puzzles.js";
+import {PUZZLES,ICON} from "./puzzles.js";
 import {openQuestion,OPEN_Q_MSG} from "./qcheck.js";
 /* サイトの設定（config.js）。無くても動くように読み込みに失敗したら空にする */
 let SITE={};try{SITE=(await import("./config.js")).SITE||{}}catch(e){SITE={}}
@@ -231,7 +237,27 @@ function packRows(ids){
 }
 
 
-const SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length);
+let SECTIONS=[];
+// 公式の問題は難易度ごとの棚、みんなの投稿は一番下の棚（新しい順）
+function buildSections(){
+ SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>!p.ugc&&p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length);
+ const u=PUZZLES.map((p,i)=>p.ugc&&p.listed?i:-1).filter(i=>i>=0);
+ if(u.length)SECTIONS.push({lv:"u",ids:u});
+}
+buildSections();
+const secLabel=g=>g.lv==="u"?"みんなの投稿":`難易度<b>${STARS(g.lv)}</b>`,navLabel=g=>g.lv==="u"?"✒投稿":LVN[g.lv];
+/* みんなの投稿を読み込んで本棚に足す（公開中のもの） */
+const addUgc=(q,listed)=>{let i=PUZZLES.findIndex(x=>x.id===q.id);q.em=ICON[q.icon]||ICON.book;q.listed=listed;if(i<0){PUZZLES.push(q);i=PUZZLES.length-1}else if(listed)PUZZLES[i]=q;return i};
+async function postsApi(body){
+ const r=await fetch("/api/posts",{method:"POST",headers:{"content-type":"application/json","X-Client-Id":CID},body:JSON.stringify(body)});
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok||!d){const e=new Error("http");e.code=(d&&d.error)||("http_"+r.status);throw e}
+ return d;
+}
+async function loadUgc(){
+ try{const d=await postsApi({op:"list"});(d.posts||[]).forEach(q=>addUgc(q,true));buildSections();if(app.className==="room"&&!busy){const y=scrollY;shelf();scrollTo(0,y)}}
+ catch(e){console.warn("ugc",e)}
+}
 
 /* ================= 素材（キャンバスで生成するテクスチャ） ================= */
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -310,12 +336,12 @@ function shelf(){
  const deco=left=>{const k=K;if(left>=70*k){return (n++)%2===0?
  `<div class="stack"><div class="flat" style="width:calc(58px*var(--k));--c:#4a3420"></div><div class="flat" style="width:calc(64px*var(--k));--c:#2a3a4a"></div><div class="flat" style="width:calc(60px*var(--k));--c:#5a2020"></div></div>`:
  `${HG}<i class="bend"></i>`}if(left>=52*k)return `${HG}<i class="bend"></i>`;if(left>=14)return `<i class="bend" style="margin-left:auto"></i>`;return ""};
- const bays=SECTIONS.map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">難易度<b>${STARS(g.lv)}</b></span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
+ const bays=SECTIONS.map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">${secLabel(g)}</span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
   packRows(g.ids).map(r=>`<div class="bay">${r.ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${deco(r.left)}</div><div class="board"></div>`).join("")).join("");
  const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
  app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
-<nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="難易度${LVN[g.lv]}">${LVN[g.lv]}</button>`).join("")}</nav>
-<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/privacy">プライバシーポリシー</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
+<nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?"みんなの投稿":"難易度"+LVN[g.lv]}">${navLabel(g)}</button>`).join("")}</nav>
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/post">✒ 問題を投稿する</a><br><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/terms">利用規約</a> ・ <a href="/privacy">プライバシーポリシー</a> ・ <a href="/tokushoho">特定商取引法に基づく表記</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
  app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();
@@ -524,7 +550,9 @@ async function closeBook(i){
  await fade(B.st,0,1,380);
  B.st.getAnimations().forEach(a=>a.cancel());B.st.style.opacity=1;
  shelf();window.scrollTo(0,shelfY);
- const el=$(`.bay .bk[data-i="${i}"]`);el.style.visibility="hidden";
+ const el=$(`.bay .bk[data-i="${i}"]`);
+ if(!el){B.st.remove();lockScroll(false);busy=false;return} // 本棚にない本（審査中の自分の投稿など）
+ el.style.visibility="hidden";
  tl=timeline(g,el.getBoundingClientRect());pose(B,tl,1);
  await frame();
  SFX.book(-1,reduce?0:DUR);
@@ -571,9 +599,9 @@ function game(i){
  const p=PUZZLES[i],s=ST[p.id]||(ST[p.id]=fresh());
  app.className="page";
  app.innerHTML=`<header class="gh"><button class="ic" id="back" aria-label="本を閉じて本棚に戻る">←</button><div class="t"><small>${esc(p.cat)}</small><b>${esc(p.title)}</b></div><span class="cnt" aria-label="質問数">💬 ${s.log.length}</span>${sndBtn()}<button class="ic" id="gear" aria-label="設定">⚙</button></header>
-<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}</div></div>
+<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}<button class="btn" id="shr">🔗 この問題を共有</button>${p.ugc?`<button class="btn" id="rep">🚩 通報する</button>`:""}</div><div id="repbox"></div><div class="msg" id="setmsg" role="status"></div></div>
 <div class="sec"><span>？ 状況</span><i aria-label="難易度${LVN[p.lv]}">${STARS(p.lv)}</i></div>
-<div class="card story">${esc(p.story)}</div>
+<div class="card story">${esc(p.story)}${p.ugc?`<small class="by">作：${esc(p.pen||"名無しの作者")}</small>`:""}</div>
 <div class="card"><b>質問ログ</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):'<div class="tag">「はい」「いいえ」で答えられる質問をしてみよう</div>'}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ヒント${k+1}：${esc(h)}</div>`).join("")}</div>
 <div id="play">${s.done?result(p,s):`<label class="tag" for="q">質問</label><textarea id="q" maxlength="120" placeholder="例：男は一人で食事をしていた？"></textarea>
 <div class="row"><button class="btn pri" id="ask">質問する</button><button class="btn" id="hint">💡 ヒント</button><button class="btn" id="open">🎯 解答</button></div>
@@ -583,9 +611,11 @@ function game(i){
  $("#back").onclick=()=>{SFX.unlock();closeBook(i)};
  $("#gear").onclick=()=>$("#set").classList.toggle("on");
  $("#rs").onclick=()=>{ST[p.id]=fresh();save();game(i)};
+ $("#shr").onclick=()=>shareP(p,$("#setmsg"));
+ if(p.ugc)$("#rep").onclick=()=>reportForm(p,$("#repbox"));
  bindSnd();
   fillAds(app);
- if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);return}
+ if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);const sb=$("#shr2");if(sb)sb.onclick=()=>shareP(p,$("#shrmsg"),s);return}
  $("#give").onclick=()=>{s.done=true;s.gaveup=true;s.score=0;save();game(i)};
  const msg=t=>{$("#msg").textContent=t},lock=v=>{app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);if(!v)showQuota()};
  loadQuota(p.id);
@@ -638,7 +668,27 @@ function result(p,s){
  return `<div class="card res"><div class="big">🎉 正解！</div><h2>${rank}</h2><p>スコア <b>${s.score}</b> 点<br><span class="tag">質問 ${s.log.length}回 ／ 誤答 ${s.wrong}回 ／ ヒント ${s.hints.length}回</span></p>${s.comment?`<p class="tag">${esc(s.comment)}</p>`:""}</div>
 <div class="card"><span class="tag">真相</span><br>${esc(p.truth)}</div>
 ${tipHTML("楽しんでもらえたら、応援していただけると次の物語づくりの励みになります。")}${adHTML("adSlotResult")}
+<div class="row"><button class="btn" id="shr2">🔗 友だちに出題する</button></div><div class="msg" id="shrmsg" role="status"></div>
 <div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
+}
+/* ================= 共有・通報 ================= */
+async function shareP(p,out,s){
+ const url=location.origin+"/q/"+p.id;
+ const text=s&&!s.gaveup?`「${p.title}」の真相を解いた！あなたはわかる？ #水平思考クイズ`:`「${p.title}」の真相がわかる？ #水平思考クイズ`;
+ if(navigator.share){try{await navigator.share({title:p.title+"｜S-labo水平思考クイズ",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ let ok=false;try{await navigator.clipboard.writeText(text+"\n"+url);ok=true}catch(e){}
+ out.innerHTML=`${ok?"リンクをコピーしました。":"このリンクを共有してください："}<br><span class="tag">${esc(url)}</span><br><a href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">𝕏 でポストする</a>`;
+}
+function reportForm(p,box){
+ if(box.innerHTML){box.innerHTML="";return}
+ box.innerHTML=`<div class="card"><b>この投稿を通報する</b><div class="tag">運営が確認します。通報した人が誰かは、投稿者に伝わりません。</div>
+<select id="rk"><option value="inappropriate">不適切な内容（暴力・性的・差別など）</option><option value="copyright">他の作品の丸写し・著作権の問題</option><option value="broken">問題として成り立っていない</option><option value="other">その他</option></select>
+<textarea id="rt" maxlength="200" placeholder="くわしい理由（任意・200文字まで）"></textarea><div class="row"><button class="btn pri" id="rsend">通報する</button></div><div class="msg" id="rmsg" role="status"></div></div>`;
+ $("#rsend").onclick=async()=>{
+  $("#rsend").disabled=true;$("#rmsg").textContent="送信中…";
+  try{const r=await postsApi({op:"report",id:p.id,kind:$("#rk").value,text:$("#rt").value});box.innerHTML=`<div class="card">${r.already?"この投稿はすでに通報済みです。":"通報を受け付けました。ご協力ありがとうございます。"}</div>`}
+  catch(e){$("#rsend").disabled=false;$("#rmsg").textContent=e.code==="own_post"?"自分の投稿は通報できません。削除は投稿ページからできます。":"送信できませんでした。時間をおいてもう一度お試しください。"}
+ };
 }
 /* ================= ホーム画面に追加（PWA） ================= */
 let deferredPrompt=null;
@@ -687,7 +737,7 @@ function gate(){
  btn.onclick=async()=>{
   if(g._go)return;g._go=1;SFX.unlock();
   const sc=g.querySelector(".gscene"),fl=g.querySelector(".gflash"),q=c=>g.querySelector(c);
-  const fin=()=>{g.remove();lockScroll(false);const b=$(".lvnav button");b&&b.focus({preventScroll:true})};
+  const fin=()=>{g.remove();lockScroll(false);const b=$(".lvnav button");b&&b.focus({preventScroll:true});openShared()};
   q(".gbot").animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});
   q(".gtop").animate([{opacity:1},{opacity:0}],{duration:600,fill:"forwards"});
   if(reduce){await fade(g,1,0,400);return fin()}
@@ -709,7 +759,19 @@ function gate(){
  };
 }
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-shelf();gate();
+/* 共有リンク（/q/問題ID）から来たときは、館に入ったあとその本を開く */
+async function openShared(){
+ const id=window.OPEN_ID;if(!id)return;window.OPEN_ID="";
+ let i=PUZZLES.findIndex(x=>x.id===id);
+ if(i<0&&/^u_/.test(id)){try{const d=await postsApi({op:"get",id});i=addUgc(d.post,d.status==="approved");if(d.status==="approved")buildSections()}catch(e){}}
+ if(i<0)return;
+ if(app.className==="room")shelf();
+ const el=$(`.bay .bk[data-i="${i}"]`);
+ if(el){el.scrollIntoView({block:"center"});await new Promise(r=>setTimeout(r,250));openBook(i)}
+ else{game(i);scrollTo(0,0)}
+}
+history.replaceState&&/^\/q\//.test(location.pathname)&&history.replaceState(null,"","/");
+shelf();gate();loadUgc();
 </script>
 </body>
 </html>
