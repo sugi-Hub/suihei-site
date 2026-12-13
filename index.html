@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
 <style>
-:root{--tx:#2a1f12;--sub:#6e5a3c;--ac:#2d4a7c;--ok:#3f7a3a;--ng:#a63a2a;--na:#7d7360;--bd:#b49a62;--pg1:#ebdfb9;--pg2:#ddcc9a;--paper:rgba(255,250,235,.42);--bh:184px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--tx:#2a1f12;--sub:#6e5a3c;--ac:#2d4a7c;--ok:#3f7a3a;--ng:#a63a2a;--na:#7d7360;--bd:#b49a62;--pg1:#ebdfb9;--pg2:#ddcc9a;--paper:rgba(255,250,235,.42);--bh:156px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#efe3c6;--sub:#b8a57f;--ac:#8fb0ee;--ok:#7bc274;--ng:#e5806e;--na:#a39a86;--bd:#6b5a3a;--pg1:#30271b;--pg2:#251d13;--paper:rgba(255,235,190,.07)}}
 :root[data-theme="dark"]{--tx:#efe3c6;--sub:#b8a57f;--ac:#8fb0ee;--ok:#7bc274;--ng:#e5806e;--na:#a39a86;--bd:#6b5a3a;--pg1:#30271b;--pg2:#251d13;--paper:rgba(255,235,190,.07)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -38,7 +38,7 @@ main{max-width:560px;margin:0 auto;min-height:100vh}
 .crown{position:relative;height:38px;margin:0 -20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(255,225,180,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,.35) 46%,rgba(255,220,170,.18) 52%,rgba(0,0,0,0) 60%,rgba(0,0,0,.55)),var(--wood) 0 0/1024px auto,#6a4526;border-radius:3px 3px 0 0;box-shadow:0 8px 12px -2px #000b,inset 0 1px 0 rgba(255,230,190,.35)}
 .plate{font-size:.7rem;letter-spacing:.22em;padding:1px 14px;color:#3b2a0e;background:linear-gradient(#f6e2a0,#b88c3c 50%,#e9c97a);border-radius:2px;box-shadow:inset 0 0 0 1px #7a5a20,0 1px 2px #000d;text-shadow:0 1px 0 rgba(255,240,200,.6)}
 .plate::before,.plate::after{content:"•";margin:0 6px;opacity:.6}
-.bay{position:relative;height:calc(var(--bh) + 24px);padding:0 6px;display:flex;align-items:flex-end;gap:1px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.25) 22%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.45)),var(--wood) 0 0/1024px auto,#2b1a0d;box-shadow:inset 0 22px 20px -8px #000,inset 16px 0 14px -8px #000,inset -16px 0 14px -8px #000}
+.bay{position:relative;height:calc(var(--bh) + 16px);padding:0 6px;display:flex;align-items:flex-end;gap:1px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.25) 22%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.45)),var(--wood) 0 0/1024px auto,#2b1a0d;box-shadow:inset 0 22px 20px -8px #000,inset 16px 0 14px -8px #000,inset -16px 0 14px -8px #000}
 .bay::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none;z-index:1}
 .sect{position:relative;z-index:3;height:30px;margin:0 -13px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(rgba(255,226,180,.3),rgba(0,0,0,0) 25%,rgba(0,0,0,.3) 60%,rgba(0,0,0,.6)),var(--wood) -520px 0/1024px auto,#6a4526;box-shadow:0 6px 10px -3px #000c,inset 0 1px 0 rgba(255,230,190,.3);scroll-margin-top:12px}
 .sect .plate{font-size:.74rem}
@@ -59,6 +59,7 @@ main{max-width:560px;margin:0 auto;min-height:100vh}
 .lb span{writing-mode:vertical-rl;font-size:13px;letter-spacing:.1em;color:#e8c872;text-shadow:0 1px 0 rgba(0,0,0,.85),0 -.5px 0 rgba(255,244,200,.45);white-space:nowrap;font-weight:700}
 .fx{position:absolute;left:0;right:0;top:9.6%;text-align:center;font-size:8px;line-height:1;color:#d9b65e;text-shadow:0 1px 0 #000}
 .lv{position:absolute;left:0;right:0;top:85.5%;display:flex;justify-content:center;gap:3px}
+.lvt{top:9%}
 .lv i{width:4px;height:4px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2c0,#c9a24a 60%,#7a5a20);box-shadow:0 1px 0 #000a}
 .rib{position:absolute;top:-9px;right:28%;width:6px;height:13px;background:linear-gradient(90deg,#7a1010,#c0302a,#7a1010);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:none}
 .bk.done .rib{display:block}
@@ -185,14 +186,27 @@ const tipHTML=(msg)=>tipOn()?`<div class="tipbox">${msg?`<p>${esc(msg)}</p>`:""}
 
 const LVN=["","★1","★2","★3","★4","★5"];
 const STARS=lv=>"★".repeat(lv)+"☆".repeat(5-lv);
-let K=1;function setK(){K=Math.max(.72,Math.min(1,(Math.min(innerWidth,560)-74)/318));document.documentElement.style.setProperty("--bh",(184*K).toFixed(1)+"px");document.documentElement.style.setProperty("--k",K.toFixed(3))}
+let K=1;function setK(){K=Math.max(.72,Math.min(1,(Math.min(innerWidth,560)-74)/318));document.documentElement.style.setProperty("--bh",(156*K).toFixed(1)+"px");document.documentElement.style.setProperty("--k",K.toFixed(3))}
 setK();addEventListener("resize",()=>{const o=K;setK();if(o!==K&&!busy&&app.className==="room")shelf()});
-const bw=p=>Math.round(p.w*K);
-/* 本棚：難易度ごとに棚を分け、各棚は1段5冊で段を自動で増やす */
-const PER_SHELF=5;
-/* 段数は最小にして、各段の冊数をなるべく均等に（例：11冊→4・4・3） */
-const chunk=(a,n)=>{const r=Math.ceil(a.length/n),out=[];let s=0;for(let k=0;k<r;k++){const m=Math.ceil((a.length-s)/(r-k));out.push(a.slice(s,s+m));s+=m}return out};
-const SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length).map(g=>Object.assign(g,{bays:chunk(g.ids,PER_SHELF)}));
+const bw=p=>Math.round(p.w*K*.8);   // 背表紙の幅（本を多く並べるため、少し細め）
+/* 本棚：難易度ごとに棚を分け、各段には入るだけ本を詰める（画面の幅に合わせて自動） */
+const shelfW=()=>Math.min(innerWidth,560)-32-26-12;   // 部屋の余白・棚の枠・段の内側の余白を引いた幅
+function packRows(ids){
+ // できるだけ少ない段数に詰め、各段の幅がそろうように分ける（1冊だけの段を作らない）
+ const W=shelfW(),wd=ids.map(i=>bw(PUZZLES[i])+1),n=ids.length;
+ const pre=[0];wd.forEach(b=>pre.push(pre[pre.length-1]+b));const sum=(a,b)=>pre[b]-pre[a];
+ for(let r=Math.max(1,Math.ceil(pre[n]/W));r<=n;r++){
+  const best=Array.from({length:r+1},()=>Array(n+1).fill(Infinity)),cut=Array.from({length:r+1},()=>Array(n+1).fill(0));best[0][0]=0;
+  for(let k=1;k<=r;k++)for(let e=k;e<=n;e++)for(let b=k-1;b<e;b++){const w=sum(b,e);if(w>W)continue;const v=best[k-1][b]+(W-w)*(W-w);if(v<best[k][e]){best[k][e]=v;cut[k][e]=b}}
+  if(best[r][n]===Infinity)continue;
+  const rows=[];for(let k=r,e=n;k>0;k--){const b=cut[k][e];rows.unshift({ids:ids.slice(b,e),left:W-sum(b,e)});e=b}
+  return rows;
+ }
+ return ids.map(i=>({ids:[i],left:0}));
+}
+
+
+const SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length);
 
 /* ================= 素材（キャンバスで生成するテクスチャ） ================= */
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -258,8 +272,8 @@ let busy=false,shelfY=0;
 function spineHTML(p,i,extra){
  const s=ST[p.id];
  return `<button class="bk${s&&s.done&&!s.gaveup?" done":""}" data-i="${i}" aria-label="${esc(p.title)}（難易度${LVN[p.lv]}）" style="width:${bw(p)}px;--c:${p.c};--lab:${p.lab};${extra||""}">
-<i class="rb" style="top:6%"></i><i class="rb" style="top:14%"></i><span class="fx">✦</span>
-<span class="lb"><span style="font-size:${Math.min(13,104/p.title.length)*K}px">${esc(p.title)}</span></span>
+<i class="rb" style="top:6%"></i><i class="rb" style="top:14%"></i><span class="lv lvt" aria-hidden="true">${"<i></i>".repeat(p.lv)}</span>
+<span class="lb"><span style="font-size:${Math.min(12,86/p.title.length)*K}px">${esc(p.title)}</span></span>
 <i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i></button>`;
 }
 const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><path d="M11 13h12c-2 7-5 9-6 16-1-7-4-9-6-16zM10.5 54c1-6 4-8 6.5-9 2.5 1 5.5 3 6.5 9z" fill="#d8b878"/></svg>`;
@@ -267,11 +281,12 @@ function shelf(){
  app.className="room";
  const isDone=i=>{const t=ST[PUZZLES[i].id];return!!(t&&t.done&&!t.gaveup)};
  let n=0;
- const deco=()=>(n++)%2===0?
+ // 段の残りの幅に合わせて飾りを置く（すき間がなければ置かない）
+ const deco=left=>{const k=K;if(left>=70*k){return (n++)%2===0?
  `<div class="stack"><div class="flat" style="width:calc(58px*var(--k));--c:#4a3420"></div><div class="flat" style="width:calc(64px*var(--k));--c:#2a3a4a"></div><div class="flat" style="width:calc(60px*var(--k));--c:#5a2020"></div></div>`:
- `${HG}<i class="bend"></i>`;
+ `${HG}<i class="bend"></i>`}if(left>=52*k)return `${HG}<i class="bend"></i>`;if(left>=14)return `<i class="bend" style="margin-left:auto"></i>`;return ""};
  const bays=SECTIONS.map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">難易度<b>${STARS(g.lv)}</b></span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
-  g.bays.map(ids=>`<div class="bay">${ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${deco()}</div><div class="board"></div>`).join("")).join("");
+  packRows(g.ids).map(r=>`<div class="bay">${r.ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${deco(r.left)}</div><div class="board"></div>`).join("")).join("");
  const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
  app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
 <nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="難易度${LVN[g.lv]}">${LVN[g.lv]}</button>`).join("")}</nav>
@@ -284,7 +299,7 @@ function shelf(){
 /* ================= 3Dの本 ================= */
 const CN=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 1h8M1 1v8M1 1l6 6"/><circle cx="8" cy="8" r="1.6"/><path d="M4 1q3 3 0 6M1 4q3 3 6 0"/></svg>`;
 function geo(p){
- const vw=innerWidth,vh=innerHeight,bh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bh"))||184;
+ const vw=innerWidth,vh=innerHeight,bh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bh"))||156;
  const W=Math.round(Math.min(vw*.86,460)),H=Math.round(W*1.36),sc=bh/H,T=Math.round(bw(p)/sc),b=Math.max(3,Math.round(T*.05)),ins=Math.round(W*.014);
  return {vw,vh,W,H,T,b,ins,sc,bh};
 }
