@@ -195,13 +195,17 @@ async function onRequestPost({ request, env }) {
 
   const kind = body && body.kind;
 
-  // 質問の回数（今日の残り）
-  const askLimit = Number(env.DAILY_ASK_LIMIT) || 10, ipLimit = Number(env.DAILY_IP_LIMIT) || 300;
+  // 質問の回数：1問につき PUZZLE_ASK_LIMIT 回（既定20、日本時間0時で戻る）。
+  // 抜け道対策で、人ごとの1日の合計 DAILY_CLIENT_LIMIT（既定200）、同じ接続元の合計 DAILY_IP_LIMIT（既定400）も設ける
+  const askLimit = Number(env.PUZZLE_ASK_LIMIT) || 20;
+  const dayLimit = Number(env.DAILY_CLIENT_LIMIT) || 200, ipLimit = Number(env.DAILY_IP_LIMIT) || 400;
   const cid = request.headers.get("X-Client-Id");
   const useQuota = !!env.QUOTA && okCid(cid);
+  const pid = typeof (body && body.id) === "string" && /^[a-z0-9_-]{1,40}$/.test(body.id) ? body.id : "";
+  const pKey = "p:" + cid + ":" + pid;
   if (kind === "quota") {
-    if (!useQuota) return json({ remaining: askLimit, limit: askLimit });
-    try { const q = await quotaCall(env, "c:" + cid, "peek", askLimit); return json({ remaining: Math.max(0, askLimit - q.n), limit: askLimit }); }
+    if (!useQuota || !pid) return json({ remaining: askLimit, limit: askLimit });
+    try { const q = await quotaCall(env, pKey, "peek", askLimit); return json({ remaining: Math.max(0, askLimit - q.n), limit: askLimit }); }
     catch (e) { console.error("quota peek", e); return json({ remaining: askLimit, limit: askLimit }); }
   }
   if (kind === "ask" && env.QUOTA && !okCid(cid)) return json({ error: "bad_request" }, 400);
@@ -225,27 +229,30 @@ async function onRequestPost({ request, env }) {
   // 「なぜ」などはい・いいえで答えられない質問は、AIに送らずに返す（回数も減らさない）
   if (kind === "ask" && openQuestion(b.q)) {
     const out = { a: "invalid", note: OPEN_Q_MSG, local: true };
-    if (useQuota) { try { const q = await quotaCall(env, "c:" + cid, "peek", askLimit); out.remaining = Math.max(0, askLimit - q.n); } catch {} }
+    if (useQuota) { try { const q = await quotaCall(env, pKey, "peek", askLimit); out.remaining = Math.max(0, askLimit - q.n); } catch {} }
     return json(out);
   }
   // 質問は先に1回分を確保し、失敗や「質問になっていない」ときは返す
   let used = null;
-  const refund = async () => {
-    if (!used) return;
-    try { await quotaCall(env, "c:" + cid, "refund", askLimit); await quotaCall(env, "i:" + ip, "refund", ipLimit); } catch (e) { console.error("quota refund", e); }
+  const taken = [];
+  const giveBack = async () => {
+    for (const [k, l] of taken.splice(0)) { try { await quotaCall(env, k, "refund", l); } catch (e) { console.error("quota refund", e); } }
   };
+  const refund = async () => { if (used) await giveBack(); };
   if (kind === "ask" && useQuota) {
-    let tookC = false;
     try {
-      const c = await quotaCall(env, "c:" + cid, "take", askLimit);
-      if (!c.ok) return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429);
-      tookC = true;
-      const i = await quotaCall(env, "i:" + ip, "take", ipLimit);
-      if (!i.ok) { await quotaCall(env, "c:" + cid, "refund", askLimit); return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429); }
-      used = { n: c.n };
+      const steps = [[pKey, askLimit, "puzzle_limit"], ["c:" + cid, dayLimit, "daily_limit"], ["i:" + ip, ipLimit, "daily_limit"]];
+      let pn = 0;
+      for (const [k, l, code] of steps) {
+        const r = await quotaCall(env, k, "take", l);
+        if (!r.ok) { await giveBack(); return json({ error: code, remaining: code === "puzzle_limit" ? 0 : undefined, limit: askLimit }, 429); }
+        taken.push([k, l]);
+        if (k === pKey) pn = r.n;
+      }
+      used = { n: pn };
     } catch (e) {
       console.error("quota take", e);
-      if (tookC && !used) { try { await quotaCall(env, "c:" + cid, "refund", askLimit); } catch {} }
+      if (!used) await giveBack();
     }
   }
   try {
@@ -271,9 +278,9 @@ async function onRequestPost({ request, env }) {
 }
 
 
-/* ===== 1日の質問回数の上限（ヒント・解答は数えない） =====
- * 人ごと（ブラウザに保存したID）で1日 DAILY_ASK_LIMIT 回（既定10）。
- * IDを消して回数を戻す使い方を防ぐため、同じ接続元（IP）全体でも DAILY_IP_LIMIT 回（既定300）まで。
+/* ===== 質問回数の上限（ヒント・解答は数えない） =====
+ * 1問につき人ごと（ブラウザに保存したID）で PUZZLE_ASK_LIMIT 回（既定20）。
+ * 人ごとの1日の合計 DAILY_CLIENT_LIMIT 回（既定200）、同じ接続元（IP）全体で DAILY_IP_LIMIT 回（既定400）まで。
  * （携帯回線・学校・会社などは大勢で同じIPを使うので、少なすぎると無関係な人まで止まる）
  * 日付の区切りは日本時間の0時。回数は Durable Object（QUOTA）に保存する。 */
 const jstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
