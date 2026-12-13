@@ -1,0 +1,27 @@
+name: 問題データの点検
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "点検する問題のID（カンマ区切り。空なら全問）"
+        default: ""
+      model:
+        description: "使うモデル"
+        default: "gpt-5.4-mini"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 点検
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IDS: ${{ inputs.ids }}
+          MODEL: ${{ inputs.model }}
+        run: node tests/factcheck.mjs
