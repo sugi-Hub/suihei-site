@@ -151,6 +151,7 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 <main id="app" class="room"></main>
 <script type="module">
 import {PUZZLES} from "./puzzles.js";
+import {openQuestion,OPEN_Q_MSG} from "./qcheck.js";
 /* サイトの設定（config.js）。無くても動くように読み込みに失敗したら空にする */
 let SITE={};try{SITE=(await import("./config.js")).SITE||{}}catch(e){SITE={}}
 const okUrl=u=>typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u);
@@ -516,10 +517,11 @@ function game(i){
 
  $("#ask").onclick=async()=>{
   const q=clean($("#q").value.trim());if(!q)return msg("質問を入力してください。");
+  if(openQuestion(q))return msg(OPEN_Q_MSG);
   lock(true);msg("🕯 考え中…");
   try{
    const r=await ai("ask",{id:p.id,q,log:s.log});
-   const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,40);
+   const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,r&&r.local?120:40);
    if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
    if(a==="invalid"){lock(false);showQuota();return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
    if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}

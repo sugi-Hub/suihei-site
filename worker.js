@@ -4,7 +4,8 @@
  * ・フォルダを作らず、すべてのファイルをリポジトリの一番上に置くだけで動く構成
  * ・問題データは puzzles.js から読み込みます。問題を直す・増やすときは puzzles.js だけ直せばOK。
  */
-import { PUZZLES } from "./puzzles.js";  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
+import { PUZZLES } from "./puzzles.js";
+import { openQuestion, OPEN_Q_MSG } from "./qcheck.js";  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
 
 
 
@@ -221,6 +222,12 @@ async function onRequestPost({ request, env }) {
     ? { fast: "gpt-5.4-mini", judge: "gpt-5.4-mini" }
     : { fast: "claude-haiku-5-5", judge: "claude-sonnet-5-5" };
   const model = kind === "judge" ? env.MODEL_JUDGE || def.judge : env.MODEL_FAST || def.fast;
+  // 「なぜ」などはい・いいえで答えられない質問は、AIに送らずに返す（回数も減らさない）
+  if (kind === "ask" && openQuestion(b.q)) {
+    const out = { a: "invalid", note: OPEN_Q_MSG, local: true };
+    if (useQuota) { try { const q = await quotaCall(env, "c:" + cid, "peek", askLimit); out.remaining = Math.max(0, askLimit - q.n); } catch {} }
+    return json(out);
+  }
   // 質問は先に1回分を確保し、失敗や「質問になっていない」ときは返す
   let used = null;
   const refund = async () => {
