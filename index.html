@@ -71,6 +71,9 @@ main{max-width:560px;margin:0 auto;min-height:100vh}
 .flat::before{content:"";position:absolute;top:3px;bottom:3px;left:22%;width:2px;background:#b89346;box-shadow:24px 0 0 #b89346}
 .hg{flex:none;width:calc(34px*var(--k,1));height:auto;margin-left:auto;margin-right:6px;z-index:2;filter:drop-shadow(2px 3px 3px rgba(0,0,0,.8))}
 .bend{flex:none;width:9px;height:96px;margin-left:2px;z-index:2;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#5a4318,#e9cc7e 40%,#a2803a 70%,#4a3510);box-shadow:3px 0 5px rgba(0,0,0,.7)}
+.stack,.hg,.bend{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hg .sm{animation:hgfall .35s linear infinite}
+@keyframes hgfall{to{stroke-dashoffset:-2.6}}
 
 /* ===== 飛び出す本 ===== */
 .stage{position:fixed;inset:0;z-index:50;overflow:hidden;perspective:1400px;touch-action:none}
@@ -276,7 +279,7 @@ function spineHTML(p,i,extra){
 <span class="lb"><span style="font-size:${Math.min(12,86/p.title.length)*K}px">${esc(p.title)}</span></span>
 <i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i></button>`;
 }
-const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><path d="M11 13h12c-2 7-5 9-6 16-1-7-4-9-6-16zM10.5 54c1-6 4-8 6.5-9 2.5 1 5.5 3 6.5 9z" fill="#d8b878"/></svg>`;
+const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient><clipPath id="hgT"><path d="M9.5 7.5h15c0 13.5-6 16.5-7 23.5h-1c-1-7-7-10-7-23.5z"/></clipPath><clipPath id="hgB"><path d="M16.5 31h1c1 7 7 10 7 24h-15c0-14 6-17 7-24z"/></clipPath></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><line class="sm" x1="17" y1="31" x2="17" y2="45" stroke="#e2c488" stroke-width=".9" stroke-dasharray="1.4 1.2" opacity="0"/><rect class="st" clip-path="url(#hgT)" x="8" y="31" width="18" height="0" fill="#d8b878"/><rect class="sb" clip-path="url(#hgB)" x="8" y="45" width="18" height="10" fill="#d8b878"/></svg>`;
 function shelf(){
  app.className="room";
  const isDone=i=>{const t=ST[PUZZLES[i].id];return!!(t&&t.done&&!t.gaveup)};
@@ -293,7 +296,7 @@ function shelf(){
 <div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/privacy">プライバシーポリシー</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
- app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindSnd();
+ app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();
 }
 
 /* ================= 3Dの本 ================= */
@@ -438,6 +441,41 @@ const SFX=(()=>{
   }
  };
 })();
+/* ===== 棚の飾り（さわると動くだけの演出。ゲームには関係しない） ===== */
+function hgSet(el,a){ // a：上の部屋に残っている砂の割合（0〜1）
+ const ht=15*a,hb=10*(1-a),q=c=>el.querySelector(c);
+ q(".st").setAttribute("y",31-ht);q(".st").setAttribute("height",ht);
+ q(".sb").setAttribute("y",55-hb);q(".sb").setAttribute("height",hb);q(".sm").setAttribute("y2",55-hb);
+}
+function hgDrain(el){
+ const a0=el._a,t0=performance.now(),DUR=7000,sm=el.querySelector(".sm");
+ if(a0<=0)return;sm.setAttribute("opacity",1);
+ const step=now=>{el._a=Math.max(0,a0-(now-t0)/DUR);hgSet(el,el._a);
+  if(el._a>0)el._raf=requestAnimationFrame(step);else sm.setAttribute("opacity",0)};
+ el._raf=requestAnimationFrame(step);
+}
+function hgFlip(el){
+ if(el._flip)return;el._flip=1;cancelAnimationFrame(el._raf);el.querySelector(".sm").setAttribute("opacity",0);
+ SFX.unlock();SFX.play("whoosh",0,.35,600,1500);
+ const done=an=>{el._a=1-(el._a||0);hgSet(el,el._a);an&&an.cancel();el._flip=0;SFX.play("knock");hgDrain(el)};
+ if(reduce)return done();
+ const an=el.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:560,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
+ an.onfinish=()=>done(an);
+}
+function toy(el,frames,dur,snd){
+ if(el._busy)return;el._busy=1;SFX.unlock();snd();
+ if(reduce){el._busy=0;return}
+ el.animate(frames,{duration:dur,easing:"ease-out"}).onfinish=()=>{el._busy=0};
+}
+function bindToys(){
+ app.querySelectorAll(".hg").forEach(el=>{el._a=0;el.onclick=()=>hgFlip(el)});
+ app.querySelectorAll(".stack").forEach(el=>{el.onclick=()=>{const top=el.firstElementChild;
+  toy(top,[{transform:"none"},{transform:"translate(calc(-12px*var(--k)),-2px) rotate(-6deg)",offset:.35},{transform:"translate(3px,0) rotate(1.5deg)",offset:.7},{transform:"none"}],800,
+   ()=>{SFX.play("slide",0,.3);SFX.play("knock",.55)})}});
+ app.querySelectorAll(".bend").forEach(el=>{el.style.transformOrigin="50% 100%";el.onclick=()=>
+  toy(el,[{transform:"none"},{transform:"rotate(9deg)",offset:.3},{transform:"rotate(-3deg)",offset:.6},{transform:"rotate(1deg)",offset:.8},{transform:"none"}],700,
+   ()=>{SFX.play("tick");SFX.play("knock",.2)})});
+}
 const sndBtn=()=>`<button class="ic snd" aria-label="効果音のオン・オフ" title="効果音">${SFX.on?"🔊":"🔇"}</button>`;
 function bindSnd(){app.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{const v=SFX.toggle();app.querySelectorAll(".snd").forEach(x=>x.textContent=v?"🔊":"🔇")})}
 

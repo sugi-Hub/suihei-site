@@ -2,7 +2,7 @@
  * ・本棚・演出・効果音・問題データはオフラインでも動くように保存
  * ・AI（/api/）は保存しない（常にネット経由）
  * ・内容を更新したら VERSION の数字を上げると、確実に新しい版へ切り替わる */
-const VERSION = "suihei-v10";
+const VERSION = "suihei-v11";
 /* ページは「/howto」のように .html なしで保存する（サイト側で .html 付きは .html なしへ転送されるため） */
 const SHELL = ["/", "/puzzles.js", "/qcheck.js", "/config.js", "/privacy", "/howto", "/about", "/page.css", "/page.js", "/manifest.webmanifest",
   "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-64.png"];
