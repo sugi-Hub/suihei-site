@@ -12,6 +12,8 @@ GitHub に保存（Commit）すると、Cloudflare が自動でビルドして�
 - `config.js`：広告・投げ銭・運営者名・お問い合わせ先の設定
 - `howto.html` / `about.html` / `privacy.html`：遊び方・このサイトについて・プライバシーポリシー（共通の見た目は `page.css` / `page.js`）
 - `sw.js`：オフライン対応。ファイルを更新したら `VERSION` の数字を上げる
+- `.assetsignore`：公開サイトで配信しないファイルの一覧（`worker.js`・`README.md` など）。サーバー用のファイルを増やしたらここにも書く
+- `.gitignore`：GitHubに上げないファイルの一覧（APIキーを書く `.dev.vars` など）
 
 ## Cloudflare の設定
 - Worker 名：suihei-site

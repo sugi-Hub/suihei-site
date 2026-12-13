@@ -189,14 +189,14 @@ async function onRequestPost({ request, env }) {
   const ip = request.headers.get("CF-Connecting-IP") || "local";
   if (rateLimited(ip, Number(env.PER_MINUTE_LIMIT) || 20)) return json({ error: "rate_limited" }, 429);
 
-  if (Number(request.headers.get("content-length") || 0) > 20000) return json({ error: "bad_request" }, 413);
+  if (Number(request.headers.get("content-length") || 0) > 64000) return json({ error: "bad_request" }, 413);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
 
   const kind = body && body.kind;
 
   // 質問の回数（今日の残り）
-  const askLimit = Number(env.DAILY_ASK_LIMIT) || 10, ipLimit = Number(env.DAILY_IP_LIMIT) || 100;
+  const askLimit = Number(env.DAILY_ASK_LIMIT) || 10, ipLimit = Number(env.DAILY_IP_LIMIT) || 300;
   const cid = request.headers.get("X-Client-Id");
   const useQuota = !!env.QUOTA && okCid(cid);
   if (kind === "quota") {
@@ -235,13 +235,18 @@ async function onRequestPost({ request, env }) {
     try { await quotaCall(env, "c:" + cid, "refund", askLimit); await quotaCall(env, "i:" + ip, "refund", ipLimit); } catch (e) { console.error("quota refund", e); }
   };
   if (kind === "ask" && useQuota) {
+    let tookC = false;
     try {
       const c = await quotaCall(env, "c:" + cid, "take", askLimit);
       if (!c.ok) return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429);
+      tookC = true;
       const i = await quotaCall(env, "i:" + ip, "take", ipLimit);
       if (!i.ok) { await quotaCall(env, "c:" + cid, "refund", askLimit); return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429); }
       used = { n: c.n };
-    } catch (e) { console.error("quota take", e); }
+    } catch (e) {
+      console.error("quota take", e);
+      if (tookC && !used) { try { await quotaCall(env, "c:" + cid, "refund", askLimit); } catch {} }
+    }
   }
   try {
     const call = provider === "openai" ? callOpenAI : callClaude;
@@ -268,7 +273,8 @@ async function onRequestPost({ request, env }) {
 
 /* ===== 1日の質問回数の上限（ヒント・解答は数えない） =====
  * 人ごと（ブラウザに保存したID）で1日 DAILY_ASK_LIMIT 回（既定10）。
- * IDを消して回数を戻す使い方を防ぐため、同じ接続元（IP）全体でも DAILY_IP_LIMIT 回（既定100）まで。
+ * IDを消して回数を戻す使い方を防ぐため、同じ接続元（IP）全体でも DAILY_IP_LIMIT 回（既定300）まで。
+ * （携帯回線・学校・会社などは大勢で同じIPを使うので、少なすぎると無関係な人まで止まる）
  * 日付の区切りは日本時間の0時。回数は Durable Object（QUOTA）に保存する。 */
 const jstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const okCid = (c) => typeof c === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(c);
@@ -304,10 +310,8 @@ export default {
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
       return onRequestPost({ request, env, ctx });
     }
-    // 中身が見えても困らないが、サーバー用のファイルは配信しない
-    if (/^\/(ai\.js|_worker\.js|README\.md|\.?dev\.vars.*|download)$/i.test(url.pathname)) {
-      return new Response("Not found", { status: 404 });
-    }
+    // サーバー用のファイルを配信しない設定は .assetsignore に書く
+    // （ファイルが見つかると、ここを通らずにそのまま配信されるため）
     return env.ASSETS.fetch(request);
   },
 };

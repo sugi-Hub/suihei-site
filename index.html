@@ -274,7 +274,7 @@ function shelf(){
  const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
  app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
 <nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}">${LVN[g.lv]}<span>${"✦".repeat(g.lv)}</span></button>`).join("")}</nav>
-<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/howto.html">遊び方</a> ・ <a href="/about.html">このサイトについて</a> ・ <a href="/privacy.html">プライバシーポリシー</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/privacy">プライバシーポリシー</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
  app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindSnd();
@@ -510,7 +510,7 @@ function game(i){
   fillAds(app);
  if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);return}
  $("#give").onclick=()=>{s.done=true;s.gaveup=true;s.score=0;save();game(i)};
- const msg=t=>{$("#msg").textContent=t},lock=v=>app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);
+ const msg=t=>{$("#msg").textContent=t},lock=v=>{app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);if(!v)showQuota()};
  loadQuota();
  $("#open").onclick=()=>{$("#ansbox").classList.toggle("on");if($("#ansbox").classList.contains("on"))$("#ans").focus()};
  $("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#ask").click()}};
@@ -520,7 +520,7 @@ function game(i){
   if(openQuestion(q))return msg(OPEN_Q_MSG);
   lock(true);msg("🕯 考え中…");
   try{
-   const r=await ai("ask",{id:p.id,q,log:s.log});
+   const r=await ai("ask",{id:p.id,q,log:s.log.slice(-80)});
    const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,r&&r.local?120:40);
    if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
    if(a==="invalid"){lock(false);showQuota();return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
@@ -535,7 +535,7 @@ function game(i){
   lock(true);msg("🕯 ヒントを探しています…");
   let h=null;
   try{
-   const r=await ai("hint",{id:p.id,log:s.log,hints:s.hints});
+   const r=await ai("hint",{id:p.id,log:s.log.slice(-80),hints:s.hints});
    h=String(r&&r.hint||"").trim().slice(0,80);
   }catch(e){if(n<p.hints.length){h=p.hints[n]}else{lock(false);return msg(errMsg(e))}}
   if(!h)h=p.hints[Math.min(n,p.hints.length-1)];
@@ -546,7 +546,7 @@ function game(i){
   const a=clean($("#ans").value.trim());if(!a)return msg("解答を入力してください。");
   lock(true);msg("🕯 判定中…（少し時間がかかります）");
   try{
-   const r=await ai("judge",{id:p.id,answer:a,log:s.log});
+   const r=await ai("judge",{id:p.id,answer:a,log:s.log.slice(-80)});
    const v=String(r&&r.r||"").toLowerCase(),cm=String(r&&r.comment||"").slice(0,80);
    if(v==="correct"){SFX.play("ok");SFX.play("flip",.5);s.done=true;s.gaveup=false;s.comment=cm;s.score=Math.max(0,100-s.log.length*3-s.wrong*10-s.hints.length*8);save();game(i)}
    else{SFX.play(v==="close"?"near":"ng");s.wrong++;save();lock(false);msg((v==="close"?"惜しい！ ":"ちがうようです。 ")+cm)}

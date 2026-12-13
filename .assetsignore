@@ -1,0 +1,12 @@
+# 公開サイトでは配信しないファイル（サーバー用・設定・説明・テスト）
+.git
+.github
+.gitignore
+.dev.vars*
+dev.vars.example
+node_modules
+.wrangler
+worker.js
+wrangler.jsonc
+README.md
+tests

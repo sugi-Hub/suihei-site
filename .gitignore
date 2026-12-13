@@ -1,2 +1,6 @@
+.dev.vars
+.dev.vars.*
+node_modules/
+.wrangler/
 tests/out/
 tests/_worker_test.mjs
