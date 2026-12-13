@@ -1,0 +1,31 @@
+name: AI判定テスト（mini と nano の比較）
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "比べるモデル（カンマ区切り）"
+        default: "gpt-5.4-mini,gpt-5.4-nano"
+      repeat:
+        description: "同じ入力を何回ずつ試すか"
+        default: "2"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: テスト実行
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODELS: ${{ inputs.models }}
+          REPEAT: ${{ inputs.repeat }}
+        run: node tests/abtest.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abtest-results
+          path: tests/out/
