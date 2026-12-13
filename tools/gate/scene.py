@@ -264,6 +264,23 @@ print("svg ok")
 # ======== 左右対称の館（1番の右側を左にも） ========
 def mansion_sym(door=True):
     s=''
+    # 左右の翼（2階建て）
+    for side in (0,1):
+        M=(lambda x:x) if side==0 else (lambda x:300-x)
+        xs=lambda *v: [M(x) for x in v]
+        a,b=sorted(xs(-58,10))
+        s+=f'<rect x="{a}" y="-150" width="{b-a}" height="150" fill="{"#30303a" if side==0 else "#3a3b48"}" filter="url(#stone)"/>'
+        p=[(-66,-150),(-44,-186),(10,-186),(10,-150)]
+        d="M"+" L".join(f"{M(x)} {y}" for x,y in p)+"Z"
+        s+=f'<path d="{d}" fill="{"#1c1e2c" if side==0 else "#2e3350"}" filter="url(#roof)"/>'
+        s+=f'<path d="M{M(-68)} -148L{M(-45)} -188H{M(10)}" fill="none" stroke="#5c6284" stroke-width="2.4"/>'
+        ca,cb=sorted(xs(-64,10))
+        s+=f'<rect x="{ca}" y="-153" width="{cb-ca}" height="5" fill="#4a4c62"/>'
+        cx=M(-30)-7
+        s+=f'<rect x="{cx}" y="-210" width="14" height="30" fill="#2a2830" filter="url(#stone)"/><rect x="{cx+10}" y="-210" width="5" height="30" fill="#4a4a5e"/><rect x="{cx-2}" y="-214" width="19" height="5" fill="#3a3a48"/>'
+        for (x,y,h,lit) in [(-46,-130,36,1),(-20,-130,36,0),(-46,-64,40,0),(-20,-64,40,1)]:
+            xx=x if side==0 else 300-x-16
+            s+=win(xx,y,16,h,lit)
     s+='<path d="M30 -200L150 -292L270 -200Z" fill="#1e2030" filter="url(#roof)"/>'
     s+='<path d="M270 -200L150 -292L172 -300L300 -214Z" fill="#3a3f5c" filter="url(#roof)"/>'
     s+='<path d="M30 -200L150 -292L128 -300L0 -214Z" fill="#181a26" filter="url(#roof)"/>'
