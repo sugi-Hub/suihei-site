@@ -6,5 +6,10 @@
     "directory": ".",
     "binding": "ASSETS"
   },
+  // 1日の質問回数を数える保存場所（デプロイ時に自動で作られる）
+  "durable_objects": {
+    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
   "observability": { "enabled": true }
 }

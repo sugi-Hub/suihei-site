@@ -193,6 +193,18 @@ async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
 
   const kind = body && body.kind;
+
+  // 質問の回数（今日の残り）
+  const askLimit = Number(env.DAILY_ASK_LIMIT) || 10, ipLimit = Number(env.DAILY_IP_LIMIT) || 100;
+  const cid = request.headers.get("X-Client-Id");
+  const useQuota = !!env.QUOTA && okCid(cid);
+  if (kind === "quota") {
+    if (!useQuota) return json({ remaining: askLimit, limit: askLimit });
+    try { const q = await quotaCall(env, "c:" + cid, "peek", askLimit); return json({ remaining: Math.max(0, askLimit - q.n), limit: askLimit }); }
+    catch (e) { console.error("quota peek", e); return json({ remaining: askLimit, limit: askLimit }); }
+  }
+  if (kind === "ask" && env.QUOTA && !okCid(cid)) return json({ error: "bad_request" }, 400);
+
   const p = PUZZLES.find((x) => x.id === (body && body.id));
   if (!p || !prompts[kind]) return json({ error: "bad_request" }, 400);
 
@@ -209,12 +221,31 @@ async function onRequestPost({ request, env }) {
     ? { fast: "gpt-5.4-mini", judge: "gpt-5.4-mini" }
     : { fast: "claude-haiku-5-5", judge: "claude-sonnet-5-5" };
   const model = kind === "judge" ? env.MODEL_JUDGE || def.judge : env.MODEL_FAST || def.fast;
+  // 質問は先に1回分を確保し、失敗や「質問になっていない」ときは返す
+  let used = null;
+  const refund = async () => {
+    if (!used) return;
+    try { await quotaCall(env, "c:" + cid, "refund", askLimit); await quotaCall(env, "i:" + ip, "refund", ipLimit); } catch (e) { console.error("quota refund", e); }
+  };
+  if (kind === "ask" && useQuota) {
+    try {
+      const c = await quotaCall(env, "c:" + cid, "take", askLimit);
+      if (!c.ok) return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429);
+      const i = await quotaCall(env, "i:" + ip, "take", ipLimit);
+      if (!i.ok) { await quotaCall(env, "c:" + cid, "refund", askLimit); return json({ error: "daily_limit", remaining: 0, limit: askLimit }, 429); }
+      used = { n: c.n };
+    } catch (e) { console.error("quota take", e); }
+  }
   try {
     const call = provider === "openai" ? callOpenAI : callClaude;
     const r = await call(env, model, prompts[kind](p, b));
     if (kind === "ask") {
-      const a = String(r.a || "").toLowerCase();
-      return json({ a: ["yes", "no", "irrelevant", "invalid"].includes(a) ? a : "irrelevant", note: str(r.note, 40) });
+      let a = String(r.a || "").toLowerCase();
+      a = ["yes", "no", "irrelevant", "invalid"].includes(a) ? a : "irrelevant";
+      if (a === "invalid") { await refund(); if (used) used.n--; }
+      const out = { a, note: str(r.note, 40) };
+      if (used) out.remaining = Math.max(0, askLimit - used.n);
+      return json(out);
     }
     if (kind === "hint") {
       return json({ hint: str(r.hint, 80) || p.hints[Math.min(b.hints.length, p.hints.length - 1)] });
@@ -222,10 +253,42 @@ async function onRequestPost({ request, env }) {
     const v = String(r.r || "").toLowerCase();
     return json({ r: ["correct", "close", "wrong"].includes(v) ? v : "wrong", comment: str(r.comment, 80) });
   } catch (e) {
+    await refund();
     return json({ error: e.code || "upstream" }, e.status || 502);
   }
 }
 
+
+/* ===== 1日の質問回数の上限（ヒント・解答は数えない） =====
+ * 人ごと（ブラウザに保存したID）で1日 DAILY_ASK_LIMIT 回（既定10）。
+ * IDを消して回数を戻す使い方を防ぐため、同じ接続元（IP）全体でも DAILY_IP_LIMIT 回（既定100）まで。
+ * 日付の区切りは日本時間の0時。回数は Durable Object（QUOTA）に保存する。 */
+const jstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const okCid = (c) => typeof c === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(c);
+async function quotaCall(env, key, op, limit) {
+  const stub = env.QUOTA.get(env.QUOTA.idFromName(key));
+  const r = await stub.fetch("https://quota/", { method: "POST", body: JSON.stringify({ op, date: jstDate(), limit }) });
+  return r.json();
+}
+export class Quota {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    const { op, date, limit } = await request.json();
+    let v = (await this.state.storage.get("v")) || { date: "", n: 0 };
+    if (v.date !== date) v = { date, n: 0 };
+    if (op === "take") {
+      if (v.n >= limit) return Response.json({ ok: false, n: v.n });
+      v.n++;
+      await this.state.storage.put("v", v);
+      return Response.json({ ok: true, n: v.n });
+    }
+    if (op === "refund") {
+      if (v.n > 0) { v.n--; await this.state.storage.put("v", v); }
+      return Response.json({ ok: true, n: v.n });
+    }
+    return Response.json({ ok: true, n: v.n });
+  }
+}
 
 export default {
   async fetch(request, env, ctx) {

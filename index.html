@@ -458,11 +458,17 @@ async function closeBook(i){
 }
 
 /* ================= AI（このサイトのサーバー /api/ai 経由） ================= */
+/* 1日の質問回数（ヒント・解答は数えない）。数えるのはサーバー側、ここは表示用 */
+let CID="";try{CID=localStorage.getItem("slabo-cid")||"";if(!/^[A-Za-z0-9_-]{8,64}$/.test(CID)){CID=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g,"");localStorage.setItem("slabo-cid",CID)}}catch(e){CID=CID||"tmp"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+let QLEFT=null,QLIMIT=10,qAt=0;
+function quotaText(){return QLEFT===null?"":QLEFT>0?`今日の質問 あと${QLEFT}回（ヒント・解答は回数に入りません）`:"今日の質問はおしまい。明日0時にまた質問できます（ヒント・解答は使えます）"}
+function showQuota(){const e=$("#quota");if(e)e.textContent=quotaText();const b=$("#ask");if(b&&QLEFT===0)b.disabled=true}
+async function loadQuota(force){if(!force&&QLEFT!==null&&Date.now()-qAt<60000)return showQuota();try{const r=await ai("quota",{});if(typeof r.remaining==="number"){QLEFT=r.remaining;QLIMIT=r.limit||QLIMIT;qAt=Date.now()}}catch(e){}showQuota()}
 async function ai(kind,body){
  if(navigator.onLine===false){const e=new Error("offline");e.code="offline";throw e}
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
  let res;
- try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({kind},body)),signal:ctl.signal})}
+ try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","X-Client-Id":CID},body:JSON.stringify(Object.assign({kind},body)),signal:ctl.signal})}
  catch(err){const e=new Error("network");e.code=ctl.signal.aborted?"timeout":(navigator.onLine===false?"offline":"network");throw e}
  finally{clearTimeout(tm)}
  let data=null;try{data=await res.json()}catch(_){}
@@ -472,6 +478,7 @@ async function ai(kind,body){
 function errMsg(e){
  const c=e&&e.code;
  if(c==="offline")return "オフラインのため、AIに質問できません。用意されたヒントと⚙の真相は使えます。";
+ if(c==="daily_limit")return "今日の質問は"+QLIMIT+"回までです。明日0時にまた質問できます。ヒントと解答はこのまま使えます。";
  if(c==="rate_limited")return "質問が続いて混み合っています。少し待ってからもう一度どうぞ。";
  if(c==="not_configured")return "AIの準備ができていません（サイトの設定中です）。ヒントと⚙の真相は使えます。";
  if(c==="timeout")return "AIの応答に時間がかかっています。もう一度どうぞ。";
@@ -492,6 +499,7 @@ function game(i){
 <div class="card"><b>質問ログ</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):'<div class="tag">「はい」「いいえ」で答えられる質問をしてみよう</div>'}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ヒント${k+1}：${esc(h)}</div>`).join("")}</div>
 <div id="play">${s.done?result(p,s):`<label class="tag" for="q">質問</label><textarea id="q" maxlength="120" placeholder="例：男は一人で食事をしていた？"></textarea>
 <div class="row"><button class="btn pri" id="ask">質問する</button><button class="btn" id="hint">💡 ヒント</button><button class="btn" id="open">🎯 解答</button></div>
+<div class="tag" id="quota" role="status"></div>
 <div id="ansbox" class="card"><label class="tag" for="ans">あなたの推理</label><textarea id="ans" maxlength="300" placeholder="真相を自分の言葉で書いてください"></textarea><div class="row"><button class="btn pri" id="send">この答えで解答</button></div></div>
 <div class="msg" id="msg" role="status"></div>`}</div>`;
  $("#back").onclick=()=>{SFX.unlock();closeBook(i)};
@@ -502,6 +510,7 @@ function game(i){
  if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);return}
  $("#give").onclick=()=>{s.done=true;s.gaveup=true;s.score=0;save();game(i)};
  const msg=t=>{$("#msg").textContent=t},lock=v=>app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);
+ loadQuota();
  $("#open").onclick=()=>{$("#ansbox").classList.toggle("on");if($("#ansbox").classList.contains("on"))$("#ans").focus()};
  $("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#ask").click()}};
 
@@ -511,9 +520,11 @@ function game(i){
   try{
    const r=await ai("ask",{id:p.id,q,log:s.log});
    const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,40);
-   if(a==="invalid"){lock(false);return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
+   if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
+   if(a==="invalid"){lock(false);showQuota();return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
+   if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
    s.log.push({q,a:a==="yes"?"y":a==="no"?"n":"x",note:a==="irrelevant"?"":note});save();SFX.play("tick");game(i);$("#q").focus();
-  }catch(e){lock(false);msg(errMsg(e))}
+  }catch(e){lock(false);if(e.code==="daily_limit"){QLEFT=0;qAt=Date.now();showQuota()}msg(errMsg(e))}
  };
 
  $("#hint").onclick=async()=>{
