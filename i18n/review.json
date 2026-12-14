@@ -1,0 +1,1943 @@
+{
+ "mizu": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "saigo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "umigame": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kami": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "denwa": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "futago": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hasan": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "“車を押して”がボードゲームの駒に不自然",
+    "“ホテル”で実物のホテルに読めてしまう",
+    "truthの“lodging fee”が意味不明で不自然"
+   ],
+   "note": ""
+  }
+ },
+ "yuka": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "todai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "match": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kinyobi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "geka": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "『she』で外科医の性別を明示してしまう",
+    "タイトルの『Unsurable』は不自然/誤り"
+   ],
+   "note": ""
+  }
+ },
+ "kuro": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "uruu": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sakana": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hashigo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "knock": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "gyakusou": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "『通行した』だと歩道か車道かが曖昧。",
+    "仕事と行動が近く、車で逆走したと誤解しやすい。",
+    "truthで『歩道を歩いていた』を明確にした方が自然。"
+   ],
+   "note": ""
+  }
+ },
+ "kamen": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The original depends on baseball field directions and the idea of circling the bases counterclockwise. This was adapted naturally into English using standard baseball terminology."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "追加のnoteがあり、謎を補足しすぎる",
+    "「向左拐后奔跑，又向左」やや不自然"
+   ],
+   "note": "这个谜题依赖棒球的“本垒”和跑垒路线的常识，不涉及日语双关，直接翻译即可。"
+  }
+ },
+ "hatachi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "coffee": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "mado": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "truthの「一家店主家人」が不自然で意味が曖昧",
+    "hints3の「店里的人着急」も少し不自然"
+   ],
+   "note": ""
+  }
+ },
+ "kutsu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "minami": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "nimotsu": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "diver": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "truth文にロシア語「вместе」が混入",
+    "英語として不自然で誤訳に見える"
+   ],
+   "note": ""
+  }
+ },
+ "tape": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "helmet": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "koori": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "題名の「同样饮料」は不自然。",
+    "「毒被做在冰块里」はやや不自然。"
+   ],
+   "note": ""
+  }
+ },
+ "truck": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "takamado": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "ane": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kigenzen": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The Japanese original depends on the BC/AD dating system, which is already standard in English, so no special adaptation was needed."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "shozoga": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "yuki": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tamago": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "『ひび』が床に限定され、種明かしが直球すぎる",
+    "英語では「卵が割れた」ことが隠れにくい"
+   ],
+   "note": ""
+  }
+ },
+ "kokkyo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "amagoi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题「必下雨的舞」不自然。",
+    "「百发百中」用于跳舞略别扭。"
+   ],
+   "note": ""
+  }
+ },
+ "yubiwa": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hige": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "karasu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "amanohi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "shashin": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The original relies on the double meaning of the English word “shoot,” so it can be preserved naturally in English."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "脚注が答えをほぼ説明している",
+    "『击』と『拍摄』の対応がやや不自然",
+    "英語の語呂合わせ依存が強い"
+   ],
+   "note": "将英文 shoot 的双关改写为中文可理解的“拍/击”语义：故事表面上的“击、泡、吊”对应照片处理中的“拍摄、冲洗、晾干”。"
+  }
+ },
+ "kanaria": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "catの『Mountain Records』が不自然で意味不明",
+    "truthの『gas was being released』は誤り",
+    "有毒ガスの『蓄積』が合図、の方が自然"
+   ],
+   "note": ""
+  }
+ },
+ "dokusho": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "konohashi": {
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "「edge」が橋の標識として不自然",
+    "英語では謎が少し見えやすい"
+   ],
+   "note": "The Japanese puzzle relies on the word はし, which can mean both “bridge” and “edge.” To preserve the same wordplay in English, the sign was adapted to “Do not walk on this edge,” so the boy can cross the bridge by walking in the middle without violating the instruction."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「此边」不自然で意味が曖昧すぎる",
+    "日本語の「はし」双关が再現できていない",
+    "真相の説明が看板文言と少しずれる"
+   ],
+   "note": "原题利用了日语“はし”既可表示“桥”，也可表示“端（边）”的双关。为保持同类谜趣，这里改成中文里“边”的歧义：既可指“两侧、边缘”，也可指“这边/边上”。"
+  }
+ },
+ "taikyoku": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tokoya": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "jitensha": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "fumidai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「踏台」不自然，中文应改为“踏脚凳/垫脚物”",
+    "“绳子搭到横梁上”别扭，宜改为“挂到”"
+   ],
+   "note": ""
+  }
+ },
+ "nibu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题不自然，像直译",
+    "“只有一个人会看”表达生硬",
+    "“不会拿去存放”不够自然"
+   ],
+   "note": ""
+  }
+ },
+ "tama": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kyoryou": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kyonen": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "catの「Sky Records」は不自然で意味が通りにくい",
+    "storyはそのままで概ね成立するが、catだけ改善したい"
+   ],
+   "note": ""
+  }
+ },
+ "manatsu": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "byobu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "无须特殊改写；原题依靠“屏风上的老虎”这一常见意象与机智反击成立，在简体中文中可自然保留。"
+  }
+ },
+ "hachi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "getsumen": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hata": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "『Sea Records』が不自然",
+    "flagが『hanging』でやや不自然",
+    "真相は通るが表現を整えたい"
+   ],
+   "note": ""
+  }
+ },
+ "tsunawatari": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "mihari": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "knife": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "card53": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "oto": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kyakushitsu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "muteki": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "catの「Sea Records」が不自然",
+    "内容は通じるが、分類名だけ英語感が弱い"
+   ],
+   "note": ""
+  }
+ },
+ "hoenai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "mirror": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "nikai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "soshiki": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "yume": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "oukan": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "te": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hari": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "将原文中的“針が飛ぶ”自然对应为中文里唱片“跳针”，保留了同样的关键机制。"
+  }
+ },
+ "chumon": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题「点单很多的店」不太自然。",
+    "“点单”会让人误解成外卖/订单。"
+   ],
+   "note": "原作明显借用了《注文の多い料理店》的设定与反转。这里将标题与情节自然化为简体中文，不使用额外双关；谜面与真相保持同样的结构与信息量。"
+  }
+ },
+ "chizu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [
+    "特に大きな問題はありません。"
+   ],
+   "note": ""
+  }
+ },
+ "tegami": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "nidome": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "titleが不自然で英語として不十分",
+    "catが直訳調で意味が伝わりにくい",
+    "truthは通じるが少し説明過多"
+   ],
+   "note": ""
+  }
+ },
+ "aniyoroshiku": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "将原作中的“兄さんによろしく”改为中文里自然可用的“向哥哥问好”，作为母子间事先约定的暗号。"
+  }
+ },
+ "hanataba": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「最后一年上」不自然",
+    "「附着一张卡片」略生硬"
+   ],
+   "note": ""
+  }
+ },
+ "shisha": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The Japanese clue uses the common idea of a scheduled email, which works naturally in English as well. No special adaptation was needed."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "osoiuma": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "gon": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "magi": {
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "noteが答えを露骨に明かす",
+    "『使えない』の意味が少し不自然"
+   ],
+   "note": "This is based on the well-known O. Henry story The Gift of the Magi. No Japanese wordplay is needed."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「金表用的」やや不自然で「金表の表链」が自然。",
+    "标题の「名作记录」はやや硬く、自然度が低い。"
+   ],
+   "note": ""
+  }
+ },
+ "redchief": {
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "titleの『kidnapper』は単数で不自然",
+    "titleは『kidnappers』が自然",
+    "真相は伝わるが英語として少し硬い"
+   ],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "openwindow": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「神経の細い男」を「体弱多病」と訳すのは不自然。",
+    "「自称是侄女」だと、正体不明に見えてしまう。",
+    "タイトルは「开着的窗户」のほうが自然。"
+   ],
+   "note": ""
+  }
+ },
+ "kazoeru": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原作不依赖日语双关，可直接自然转写为简体中文。"
+  }
+ },
+ "toshishun": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sarunote": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "noteが余計で、出典を直接明かしている",
+    "『back where he belonged』がやや曖昧"
+   ],
+   "note": "This uses the established English title and object name from W. W. Jacobs’ “The Monkey’s Paw.”"
+  }
+ },
+ "akage": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "madara": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The title and clue “The speckled band” echo Arthur Conan Doyle’s Sherlock Holmes story The Adventure of the Speckled Band. The translation keeps that reference in its established English form."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原作名《斑纹带》在中文中有固定译名，这里仅保留其“斑纹的绳子”这一谜面式说法，以维持谜题的隐秘感。"
+  }
+ },
+ "jekyll": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "No Japanese wordplay or culture-specific wording is needed here; the mystery can be translated directly."
+  }
+ },
+ "necklace": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题“十年项链”不够自然",
+    "可改为“十年的项链”"
+   ],
+   "note": "本题没有依赖日语双关或日本特有表达，直接按原意自然翻译即可。"
+  }
+ },
+ "oji": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sangetsu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "This puzzle alludes to a famous Japanese literary work, but the translation keeps the mystery intact without naming it in the story."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "这是《山月记》的典型设定。中文里不涉及日文双关，因此直接按原意译成自然的简体中文即可。"
+  }
+ },
+ "morgue": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The original relies on the fact that the “foreign language” was actually not a language at all, only a shrill animal cry, so different listeners imagined different languages. This works in English as written."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「大个子猩猩」不准确，原意是红毛猩猩。",
+    "「那门外语」不自然，应为「那种外语」。",
+    "「男人的声音」对应设定可，但略显生硬。"
+   ],
+   "note": ""
+  }
+ },
+ "nusumareta": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kumo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "This is based on the well-known story often translated as “The Spider’s Thread.” The Japanese text refers to Buddhist figures and imagery already familiar in English, so no special adaptation was needed."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "这是基于《蜘蛛丝》的情节，中文里可直接沿用“蜘蛛丝”与“释迦牟尼”的通行说法，无需额外改编。"
+  }
+ },
+ "itsumo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "saigonoha": {
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "noteが作品名を明かしていてネタバレ",
+    "catの‘Records’はやや不自然"
+   ],
+   "note": "This is based on O. Henry’s \"The Last Leaf\". The English version preserves the original setup and revelation."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "本题原作是《最后一片叶子》。这里将标题与设定自然改写为适合简体中文玩家的表达，核心情节与谜底含义保持不变。"
+  }
+ },
+ "gacho": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kekkon": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "modoru": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kasa": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "retsu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "megane": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "byakuya": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "jisa": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "amayorokobi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "elevator": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "rousoku": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sospeso": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sabaku": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "dorobo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "taxi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "eiga": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tokei": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "“夏時間” is rendered as “summer time,” a natural English term for daylight saving time. The puzzle’s idea remains the same."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原题涉及“夏令时”这一国际通行制度，可直接对应为简体中文中的“夏令时”，无需改写。"
+  }
+ },
+ "yubune": {
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "「冲出了城」やや不自然で意味が強すぎる。",
+    "全体は通るが、表現を少し自然にするとよい。"
+   ],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "「An scholar」は不自然で誤り",
+    "truthの「体の分だけお湯があふれる」が不自然",
+    "『同じ重さの純金と王冠』の比較がやや曖昧"
+   ],
+   "note": ""
+  }
+ },
+ "monalisa": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "『知る人ぞ知る』の英訳が不自然",
+    "storyの『world’s most famous painting』がやや大げさ"
+   ],
+   "note": ""
+  }
+ },
+ "choco": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "switch": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "sakini": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The Japanese version relies on the end of daylight saving time, when the clock moves back from 2:00 a.m. to 1:00 a.m. The English version keeps the same mechanism without changing the logic."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "将原作中的“サマータイム”自然译为“夏令时”，并保留其依赖的时间回拨设定；其余内容未改动。"
+  }
+ },
+ "truce": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "aokabi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tebukuro": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原作涉及《手袋を買いに》（新美南吉）。这里将“木の葉”处理为“树叶”，并把“白銅貨”译为“白铜币”，以保持谜题中的关键对比不变。"
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "「white copper coins」が不自然で意味が曖昧",
+    "truth文の「let the child carry home」がぎこちない",
+    "店主が帽子屋なのに手袋を売る描写がやや不明"
+   ],
+   "note": ""
+  }
+ },
+ "gesshoku": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "totte": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "ido": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tearai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tomatta": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tobira": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "kietahaha": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "mienai": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The original depends on the idea that a mail carrier is so routine that the watchers did not regard him as “someone.” This has been adapted directly into English without wordplay."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题“无人来访者”不太自然。",
+    "“凶手”比“犯人”更有误导性。"
+   ],
+   "note": "原作是利用“大家每天都会见到却容易不算作访客”的邮递员这一设定；中文中不涉及日语双关，保留这一思路即可。"
+  }
+ },
+ "kyozo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "hana": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "“爱笑他”较口语且别扭。",
+    "真相表述有些拗口，不够自然。"
+   ],
+   "note": ""
+  }
+ },
+ "mujina": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The Japanese original is based on Lafcadio Hearn’s “Mujina.” The story has been adapted into natural English without changing the clue structure or outcome."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原作《むじな》常译作《貉》。这里保留“荞麦面摊老板”与“无脸”这一关键惊吓点，故事结构不变。"
+  }
+ },
+ "morinoha": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "出典名が誤りで別作品を示している",
+    "\"hero’s general\"が不自然",
+    "\"mountain of bodies\"はやや直訳調"
+   ],
+   "note": "The Japanese original uses a proverb-like line that works naturally in English as well, so it has been rendered directly rather than adapted."
+  }
+ },
+ "junbi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原作涉及“屏风上的画”这一具体物件的熟悉度判断，译文直接保留，不需额外改写。"
+  }
+ },
+ "betsujin": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "titleがやや不自然で直訳感がある",
+    "note/hideが追加されていて不要",
+    "「认错人了」はやや説明調で不自然"
+   ],
+   "note": "原题为基于《亚森·罗平》故事的情境谜题，此处保留“让人误认成别人”的核心设定，不涉及日文双关，故可直接本地化。"
+  }
+ },
+ "kake": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The original is based on Anton Chekhov's short story The Bet. The translation keeps the same premise and moral turn without changing the facts."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "tochi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The title and premise are adapted from Tolstoy’s \"How Much Land Does a Man Need?\" The English version keeps the original logic without relying on Japanese wordplay."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "“一路走着圈出来的土地”不自然。",
+    "标题“一日走过的地”略拗口。",
+    "真相已暗示过强，但仍可成立。"
+   ],
+   "note": ""
+  }
+ },
+ "tsukamaritai": {
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "題名が途中で切れていて不自然",
+    "『浮浪の罪』はやや説明不足"
+   ],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "nijunen": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "himo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "This is based on Maupassant’s well-known short story \"The Piece of String.\" The Japanese title literally means \"picked-up string,\" so the English title is kept as a natural book title."
+  },
+  "zh": {
+   "verdict": "fix",
+   "problems": [
+    "标题不自然，『绳』应为『绳子』。",
+    "额外的 note 会泄露出处，不必要。"
+   ],
+   "note": "原作是莫泊桑《绳子》（法语《La Ficelle》）。这里将标题意象自然化为“绳子”，以保留关键误会：旁人把老人捡到的短绳看成了钱包。"
+  }
+ },
+ "bin": {
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "en": {
+   "verdict": "fix",
+   "problems": [
+    "題名が直訳ぎみで英語として不自然",
+    "truthがやや説明過多で締まりが弱い"
+   ],
+   "note": ""
+  }
+ },
+ "shinzo": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "本题无须改写语言梗，直接自然翻译即可。"
+  }
+ },
+ "yubin": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "This uses the real U.S. Parcel Post service, which began in 1913. The original Japanese puzzle depends on that historical fact rather than wordplay."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "原题没有依赖日语双关或文字游戏，已直接自然化为简体中文版本。"
+  }
+ },
+ "juichinichi": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "这是把日本原题中的历法切换，直接改写为简体中文中常见的说法，保持“消失的十一天”这一谜面不变。"
+  }
+ },
+ "mitsu": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "The Japanese title uses the wordplay of a ‘sweet wave,’ which is preserved here as ‘Sweet Surge.’ This is based on the 1919 Great Molasses Flood in Boston."
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ },
+ "moeru": {
+  "en": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": ""
+  }
+ }
+}

@@ -5,7 +5,7 @@
  * ・問題データは puzzles.js から読み込みます。問題を直す・増やすときは puzzles.js だけ直せばOK。
  */
 import { PUZZLES } from "./puzzles.js";
-import { openQuestion, OPEN_Q_MSG } from "./qcheck.js";
+import { openQuestion, OPEN_Q } from "./qcheck.js";
 import { Posts, handlePosts, getUgcPuzzle, sharePage } from "./posts.js";
 export { Posts };
 const OFFICIAL_IDS = new Set(PUZZLES.map((p) => p.id));  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
@@ -34,7 +34,7 @@ const OFFICIAL_IDS = new Set(PUZZLES.map((p) => p.id));  // 問題データは p
  */
 
 const LBL = { y: "はい", n: "いいえ", x: "関係ない" };
-const MAX_Q = 120, MAX_A = 300, MAX_LOG = 80, MAX_HINTS = 6;
+const MAX_Q = 240, MAX_A = 500, MAX_LOG = 80, MAX_HINTS = 6;
 const hits = new Map(); // 1分あたりの回数（サーバーの実行単位ごとの簡易カウント）
 
 const json = (obj, status = 200, extra = {}) =>
@@ -65,6 +65,13 @@ ${p.facts.map((f) => "・" + f).join("\n")}
 }
 const logText = (log) =>
   log.length ? log.map((l, k) => `${k + 1}. 《${l.q}》→ ${LBL[l.a]}${l.note ? "（" + l.note + "）" : ""}`).join("\n") : "（まだなし）";
+
+// 英語・中国語で遊んでいるときの指示（問題データは日本語のまま使い、返す文章だけその言語にする）
+const LANG_NOTE = {
+  en: "\n\n【言語】プレイヤーは英語で遊んでいる。質問・解答は英語で来る。日本語の問題データと照らして同じ基準で判定し、JSON内の文章（note・hint・comment）は自然で短い英語で書く（noteは5語以内、hintは25語以内、commentは10〜20語）。",
+  zh: "\n\n【言語】プレイヤーは中国語（简体中文）で遊んでいる。質問・解答は中国語で来る。日本語の問題データと照らして同じ基準で判定し、JSON内の文章（note・hint・comment）は自然で短い简体中文で書く（noteは8字以内、hintは40字以内、commentは15〜30字）。",
+};
+const withLang = (text, b) => text + (LANG_NOTE[b.lang] || "");
 
 const prompts = {
   ask: (p, b) => `${brief(p)}
@@ -223,6 +230,7 @@ async function onRequestPost({ request, env }) {
     answer: str(body.answer, MAX_A),
     log: cleanLog(body.log),
     hints: Array.isArray(body.hints) ? body.hints.slice(0, MAX_HINTS).map((h) => str(h, 100)).filter(Boolean) : [],
+    lang: ["en", "zh"].includes(body.lang) ? body.lang : "ja",
   };
   if (kind === "ask" && !b.q) return json({ error: "bad_request" }, 400);
   if (kind === "judge" && !b.answer) return json({ error: "bad_request" }, 400);
@@ -232,8 +240,8 @@ async function onRequestPost({ request, env }) {
     : { fast: "claude-haiku-5-5", judge: "claude-sonnet-5-5" };
   const model = kind === "judge" ? env.MODEL_JUDGE || def.judge : env.MODEL_FAST || def.fast;
   // 「なぜ」などはい・いいえで答えられない質問は、AIに送らずに返す（回数も減らさない）
-  if (kind === "ask" && openQuestion(b.q)) {
-    const out = { a: "invalid", note: OPEN_Q_MSG, local: true };
+  if (kind === "ask" && openQuestion(b.q, b.lang)) {
+    const out = { a: "invalid", note: OPEN_Q[b.lang] || OPEN_Q.ja, local: true };
     if (useQuota) { try { const q = await quotaCall(env, pKey, "peek", askLimit); out.remaining = Math.max(0, askLimit - q.n); } catch {} }
     return json(out);
   }
@@ -262,7 +270,7 @@ async function onRequestPost({ request, env }) {
   }
   try {
     const call = provider === "openai" ? callOpenAI : callClaude;
-    const r = await call(env, model, prompts[kind](p, b));
+    const r = await call(env, model, withLang(prompts[kind](p, b), b));
     if (kind === "ask") {
       let a = String(r.a || "").toLowerCase();
       a = ["yes", "no", "irrelevant", "invalid"].includes(a) ? a : "irrelevant";

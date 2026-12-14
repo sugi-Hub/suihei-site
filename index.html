@@ -150,6 +150,9 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 .ic.mail .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:#c0392b;color:#fff;font:700 10px/16px sans-serif;text-align:center;padding:0 3px}
 .mbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:calc(40px + env(safe-area-inset-top,0px)) 12px 20px;overflow-y:auto}
 .lvnav[hidden]{display:none}
+.langsel{background:rgba(0,0,0,.4);color:#f0dfb4;border:1px solid rgba(216,184,102,.5);border-radius:999px;padding:2px 6px;font:12px sans-serif;vertical-align:middle;margin-right:4px;max-width:96px}
+.glang{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:3}
+html[lang=en] .lb span{letter-spacing:.02em;font-family:Georgia,"Times New Roman",serif}
 .mpanel{width:min(520px,100%);background:#f3e6c4;color:#2a1f12;border:1px solid #b49a62;border-radius:10px;padding:10px 16px 16px;box-shadow:0 10px 40px #000}
 .mhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b49a62;padding-bottom:6px;margin-bottom:6px}
 .mitem{border-bottom:1px dashed #b49a62;padding:8px 0}
@@ -200,7 +203,91 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 <main id="app" class="room"></main>
 <script type="module">
 import {PUZZLES,ICON} from "./puzzles.js";
-import {openQuestion,OPEN_Q_MSG} from "./qcheck.js";
+import {openQuestion,OPEN_Q} from "./qcheck.js";
+/* ================= ことば（日本語・英語・中国語） ================= */
+const I18N={
+ja:{tip:"☕ 作者を応援する",ad:"広告",ugc:"みんなの投稿",lvsec:s=>`難易度<b>${s}</b>`,lvaria:l=>`難易度${l}`,navugc:"✒投稿",
+ sort_lv:"難易度別",sort_rate:"正答率が高い順",sort_like:"評価が高い順",sortLabel:"並べ替え",navAria:"難易度で探す",
+ like:"いいね",rate:"正答率",ppl:n=>`（${n}人）`,news:"お知らせ",unread:n=>`（未読${n}件）`,noNews:"お知らせはまだありません。",close:"閉じる",
+ title:"水平思考クイズ",pick:"気になる一冊を手に取ってみよう",solved:"解読済み",library:"S-labo 水平思考文庫",vol:n=>`第${n}巻`,
+ post:"✒ 問題を投稿する",howto:"遊び方",about:"このサイトについて",terms:"利用規約",privacy:"プライバシーポリシー",tokushoho:"特定商取引法に基づく表記",
+ death:"※ 一部の物語は死などを扱います",op:"運営：",snd:"効果音のオン・オフ",sndT:"効果音",
+ qLeft:n=>`この問題の質問 あと${n}回（ヒント・解答は回数に入りません）`,qOver:"この問題の質問はおしまいです。ヒントと解答はこのまま使えます（明日0時にまた質問できます）",
+ e_offline:"オフラインのため、AIに質問できません。用意されたヒントと⚙の真相は使えます。",e_puzzle:n=>`この問題の質問は${n}回までです。ヒントと解答はこのまま使えます（明日0時にまた質問できます）。`,
+ e_daily:"今日はたくさん質問されたので、ここまでにしています。明日0時にまた質問できます。ヒントと解答はこのまま使えます。",e_rate:"質問が続いて混み合っています。少し待ってからもう一度どうぞ。",
+ e_conf:"AIの準備ができていません（サイトの設定中です）。ヒントと⚙の真相は使えます。",e_timeout:"AIの応答に時間がかかっています。もう一度どうぞ。",
+ e_bad:"入力をうまく読み取れませんでした。言い回しを変えてみてください。",e_net:"うまく通信できませんでした。少し待ってからもう一度どうぞ。",
+ yes:"はい",no:"いいえ",irr:"関係ない",back:"本を閉じて本棚に戻る",qcount:"質問数",gear:"設定",restart:"最初からやり直す",giveup:"降参して真相を見る",
+ share:"🔗 この問題を共有",report:"🚩 通報する",situation:"？ 状況",by:"作：",anon:"名無しの作者",log:"質問ログ",logEmpty:"「はい」「いいえ」で答えられる質問をしてみよう",
+ qLabel:"質問",qPh:"例：男は一人で食事をしていた？",ask:"質問する",hint:"💡 ヒント",solve:"🎯 解答",ansLabel:"あなたの推理",ansPh:"真相を自分の言葉で書いてください",send:"この答えで解答",
+ needQ:"質問を入力してください。",thinking:"🕯 考え中…",invalidQ:"「はい」か「いいえ」で答えられる形で質問してください。",noHint:"これ以上のヒントはありません。質問を重ねてみよう。",
+ findHint:"🕯 ヒントを探しています…",hintN:n=>`ヒント${n}`,needA:"解答を入力してください。",judging:"🕯 判定中…（少し時間がかかります）",closeA:"惜しい！ ",wrongA:"ちがうようです。 ",
+ truth:"真相",qh:(q,h)=>`質問 ${q}回 ／ ヒント ${h}回`,qwh:(q,w,h)=>`質問 ${q}回 ／ 誤答 ${w}回 ／ ヒント ${h}回`,retry:"もう一度挑戦",again:"もう一度",home:"本棚へ戻る",
+ correct:"🎉 正解！",r1:"名探偵 🏆",r2:"推理上手 🎖️",r3:"見習い探偵 🔎",r4:"粘り勝ち 💪",score:n=>`スコア <b>${n}</b> 点`,
+ tipMsg:"楽しんでもらえたら、応援していただけると次の物語づくりの励みになります。",friend:"🔗 友だちに出題する",likeNote:"良い問題だと思ったら「いいね」をどうぞ。評価が高い順の並べ替えに使われます。",
+ shareWin:t=>`「${t}」の真相を解いた！あなたはわかる？ #水平思考クイズ`,shareAsk:t=>`「${t}」の真相がわかる？ #水平思考クイズ`,site:"S-labo水平思考クイズ",
+ copied:"リンクをコピーしました。",copyThis:"このリンクを共有してください：",postX:"𝕏 でポストする",
+ inst1:"📲 ホーム画面に追加すると、アプリのように遊べます",inst2:"ホーム画面に追加",instIos:"📲 共有ボタン（□↑）→「ホーム画面に追加」で、アプリのように遊べます",
+ gateAria:"スタート画面",gateSub:"月夜の館に、謎の本が眠っている",gateOpen:"扉をひらく",lang:"言語",locale:"ja-JP"},
+en:{tip:"☕ Support the author",ad:"Ad",ugc:"Community",lvsec:s=>`Difficulty <b>${s}</b>`,lvaria:l=>`Difficulty ${l}`,navugc:"✒Community",
+ sort_lv:"By difficulty",sort_rate:"Highest solve rate",sort_like:"Most liked",sortLabel:"Sort",navAria:"Browse by difficulty",
+ like:"Like",rate:"Solve rate",ppl:n=>` (${n} ${n===1?"player":"players"})`,news:"News",unread:n=>` (${n} unread)`,noNews:"No news yet.",close:"Close",
+ title:"Lateral Thinking Quiz",pick:"Pick up a book that catches your eye",solved:"Solved",library:"S-labo Library of Riddles",vol:n=>`Vol. ${n}`,
+ post:"",howto:"How to play",about:"About",terms:"Terms (Japanese)",privacy:"Privacy (Japanese)",tokushoho:"Legal notice (Japanese)",
+ death:"* Some stories deal with death.",op:"Operator: ",snd:"Sound on/off",sndT:"Sound",
+ qLeft:n=>`${n} questions left for this puzzle (hints and answers are free)`,qOver:"No questions left for this puzzle. You can still use hints and answer (questions reset at midnight Japan time).",
+ e_offline:"You're offline, so the AI can't answer. The prepared hints and the truth (⚙) still work.",e_puzzle:n=>`You can ask up to ${n} questions per puzzle. Hints and answers still work (questions reset at midnight Japan time).`,
+ e_daily:"You've asked a lot today, so questions are paused until midnight Japan time. Hints and answers still work.",e_rate:"Too many questions in a row. Please wait a moment and try again.",
+ e_conf:"The AI isn't ready yet (site setup in progress). Hints and the truth (⚙) still work.",e_timeout:"The AI is taking a while. Please try again.",
+ e_bad:"I couldn't read that. Please try wording it differently.",e_net:"Connection problem. Please wait a moment and try again.",
+ yes:"Yes",no:"No",irr:"Irrelevant",back:"Close the book and return to the shelf",qcount:"Questions",gear:"Settings",restart:"Start over",giveup:"Give up and see the truth",
+ share:"🔗 Share this puzzle",report:"🚩 Report",situation:"? The situation",by:"By ",anon:"Anonymous",log:"Question log",logEmpty:"Ask questions that can be answered with \"yes\" or \"no\".",
+ qLabel:"Question",qPh:"e.g. Was the man eating alone?",ask:"Ask",hint:"💡 Hint",solve:"🎯 Solve",ansLabel:"Your deduction",ansPh:"Explain the truth in your own words",send:"Submit this answer",
+ needQ:"Please type a question.",thinking:"🕯 Thinking…",invalidQ:"Please ask in a form that can be answered with yes or no.",noHint:"No more hints. Keep asking questions!",
+ findHint:"🕯 Looking for a hint…",hintN:n=>`Hint ${n}`,needA:"Please type your answer.",judging:"🕯 Judging… (this takes a moment)",closeA:"So close! ",wrongA:"Not quite. ",
+ truth:"The truth",qh:(q,h)=>`${q} questions / ${h} hints`,qwh:(q,w,h)=>`${q} questions / ${w} wrong answers / ${h} hints`,retry:"Try again",again:"Play again",home:"Back to the shelf",
+ correct:"🎉 Correct!",r1:"Master detective 🏆",r2:"Sharp thinker 🎖️",r3:"Apprentice detective 🔎",r4:"Never gave up 💪",score:n=>`Score <b>${n}</b>`,
+ tipMsg:"If you enjoyed it, your support helps us write the next story.",friend:"🔗 Challenge a friend",likeNote:"If you liked this puzzle, tap Like. Likes are used for the \"Most liked\" sort.",
+ shareWin:t=>`I solved "${t}"! Can you figure out the truth? #LateralThinking`,shareAsk:t=>`Can you figure out the truth of "${t}"? #LateralThinking`,site:"S-labo Lateral Thinking Quiz",
+ copied:"Link copied.",copyThis:"Share this link:",postX:"Post on 𝕏",
+ inst1:"📲 Add to your home screen to play like an app",inst2:"Add to home screen",instIos:"📲 Tap Share (□↑) → \"Add to Home Screen\" to play like an app",
+ gateAria:"Start screen",gateSub:"In a moonlit mansion, mysterious books lie waiting",gateOpen:"Open the door",lang:"Language",locale:"en-US"},
+zh:{tip:"☕ 支持作者",ad:"广告",ugc:"玩家投稿",lvsec:s=>`难度<b>${s}</b>`,lvaria:l=>`难度${l}`,navugc:"✒投稿",
+ sort_lv:"按难度",sort_rate:"正答率从高到低",sort_like:"点赞最多",sortLabel:"排序",navAria:"按难度浏览",
+ like:"点赞",rate:"正答率",ppl:n=>`（${n}人）`,news:"通知",unread:n=>`（${n}条未读）`,noNews:"暂无通知。",close:"关闭",
+ title:"水平思考谜题",pick:"挑一本感兴趣的书吧",solved:"已解开",library:"S-labo 水平思考文库",vol:n=>`第${n}卷`,
+ post:"",howto:"玩法",about:"关于本站",terms:"使用条款（日语）",privacy:"隐私政策（日语）",tokushoho:"商业交易法标示（日语）",
+ death:"※ 部分故事涉及死亡等内容",op:"运营：",snd:"音效开关",sndT:"音效",
+ qLeft:n=>`本题还可以提问 ${n} 次（提示和解答不计次数）`,qOver:"本题的提问次数已用完。提示和解答仍可使用（日本时间0点重置）。",
+ e_offline:"当前离线，无法向AI提问。预设提示和⚙中的真相仍可使用。",e_puzzle:n=>`每道题最多可提问${n}次。提示和解答仍可使用（日本时间0点重置）。`,
+ e_daily:"今天的提问次数很多，已暂停到日本时间0点。提示和解答仍可使用。",e_rate:"提问过于频繁，请稍等片刻再试。",
+ e_conf:"AI尚未准备好（网站设置中）。提示和⚙中的真相仍可使用。",e_timeout:"AI响应较慢，请再试一次。",
+ e_bad:"没能读懂这句话，请换个说法试试。",e_net:"通信失败，请稍后再试。",
+ yes:"是",no:"否",irr:"无关",back:"合上书，回到书架",qcount:"提问数",gear:"设置",restart:"从头开始",giveup:"认输，查看真相",
+ share:"🔗 分享此题",report:"🚩 举报",situation:"？ 情境",by:"作者：",anon:"匿名作者",log:"提问记录",logEmpty:"试着提出能用“是”或“否”回答的问题吧",
+ qLabel:"提问",qPh:"例：那个男人是一个人吃饭吗？",ask:"提问",hint:"💡 提示",solve:"🎯 解答",ansLabel:"你的推理",ansPh:"请用自己的话写出真相",send:"提交答案",
+ needQ:"请输入问题。",thinking:"🕯 思考中…",invalidQ:"请改成能用“是”或“否”回答的问法。",noHint:"没有更多提示了，继续提问吧。",
+ findHint:"🕯 正在寻找提示…",hintN:n=>`提示${n}`,needA:"请输入答案。",judging:"🕯 判定中…（需要一点时间）",closeA:"很接近了！",wrongA:"好像不对。",
+ truth:"真相",qh:(q,h)=>`提问 ${q}次 ／ 提示 ${h}次`,qwh:(q,w,h)=>`提问 ${q}次 ／ 答错 ${w}次 ／ 提示 ${h}次`,retry:"再挑战一次",again:"再玩一次",home:"返回书架",
+ correct:"🎉 答对了！",r1:"名侦探 🏆",r2:"推理高手 🎖️",r3:"见习侦探 🔎",r4:"坚持到底 💪",score:n=>`得分 <b>${n}</b>`,
+ tipMsg:"如果你玩得开心，你的支持会成为我们创作下一个故事的动力。",friend:"🔗 考考朋友",likeNote:"觉得是好题就点个赞吧。点赞数会用于“点赞最多”排序。",
+ shareWin:t=>`我解开了「${t}」的真相！你能猜到吗？ #水平思考`,shareAsk:t=>`你能猜到「${t}」的真相吗？ #水平思考`,site:"S-labo 水平思考谜题",
+ copied:"链接已复制。",copyThis:"请分享这个链接：",postX:"在 𝕏 上发布",
+ inst1:"📲 添加到主屏幕，就能像应用一样玩",inst2:"添加到主屏幕",instIos:"📲 点击分享按钮（□↑）→“添加到主屏幕”，就能像应用一样玩",
+ gateAria:"开始画面",gateSub:"月夜的宅邸里，沉睡着神秘的书",gateOpen:"推开大门",lang:"语言",locale:"zh-CN"}};
+const LANGS=[["ja","日本語"],["en","English"],["zh","中文"]];
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if(I18N[q]){localStorage.setItem("slabo-lang",q);return q}const s=localStorage.getItem("slabo-lang");if(I18N[s])return s}catch(e){}
+ const n=(navigator.language||"ja").toLowerCase();return n.startsWith("ja")?"ja":n.startsWith("zh")?"zh":"en"})();
+const tr=(k,...a)=>{const v=(I18N[LANG]&&k in I18N[LANG])?I18N[LANG][k]:I18N.ja[k];return typeof v==="function"?v(...a):v};
+const langSel=id=>`<select class="langsel" id="${id}" aria-label="${tr("lang")}">${LANGS.map(([k,v])=>`<option value="${k}"${k===LANG?" selected":""}>🌐 ${v}</option>`).join("")}</select>`;
+const bindLang=id=>{const el=document.getElementById(id);if(el)el.onchange=()=>{try{localStorage.setItem("slabo-lang",el.value)}catch(e){}location.reload()}};
+/* 英語・中国語のときは、問題の表示用の文章（題名・分類・問題文・真相・ヒント）を差し替える。訳のない問題・その言語で成り立たない問題は出さない */
+if(LANG!=="ja"){
+ let trs={};try{trs=await (await fetch(`./i18n/${LANG}.json`)).json()}catch(e){}
+ for(const p of PUZZLES){const t=trs[p.id];if(!t||t.hide){p.hidden=true;continue}Object.assign(p,{title:t.title,cat:t.cat,story:t.story,truth:t.truth,hints:t.hints})}
+}
+document.documentElement.lang=LANG==="zh"?"zh-CN":LANG;
+
 /* サイトの設定（config.js）。無くても動くように読み込みに失敗したら空にする */
 let SITE={};try{SITE=(await import("./config.js")).SITE||{}}catch(e){SITE={}}
 const okUrl=u=>typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u);
@@ -222,7 +309,7 @@ if(adsOn()){
 /* 広告枠：設定が無ければ何も出さない */
 function adHTML(slot){
  if(!adsOn()||!/^\d{5,20}$/.test(String(SITE[slot]||"")))return "";
- return `<div class="adbox"><span class="adlbl">広告</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(SITE.adsenseClient)}" data-ad-slot="${esc(SITE[slot])}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+ return `<div class="adbox"><span class="adlbl">${tr("ad")}</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(SITE.adsenseClient)}" data-ad-slot="${esc(SITE[slot])}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
 }
 function fillAds(root){
  const list=(root||document).querySelectorAll("ins.adsbygoogle:not([data-filled])");
@@ -230,7 +317,7 @@ function fillAds(root){
  list.forEach(el=>{el.setAttribute("data-filled","1");try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});
 }
 /* 応援（投げ銭）ボタン */
-const tipHTML=(msg)=>tipOn()?`<div class="tipbox">${msg?`<p>${esc(msg)}</p>`:""}<a class="tipbtn" href="${esc(SITE.tipUrl)}" target="_blank" rel="noopener">${esc(SITE.tipLabel||"☕ 作者を応援する")}</a></div>`:"";
+const tipHTML=(msg)=>tipOn()?`<div class="tipbox">${msg?`<p>${esc(msg)}</p>`:""}<a class="tipbtn" href="${esc(SITE.tipUrl)}" target="_blank" rel="noopener">${esc(LANG==="ja"&&SITE.tipLabel||tr("tip"))}</a></div>`:"";
 
 const LVN=["","★1","★2","★3","★4","★5"];
 const STARS=lv=>"★".repeat(lv)+"☆".repeat(5-lv);
@@ -257,12 +344,12 @@ function packRows(ids){
 let SECTIONS=[];
 // 公式の問題は難易度ごとの棚、みんなの投稿は一番下の棚（新しい順）
 function buildSections(){
- SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>!p.ugc&&p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length);
- const u=PUZZLES.map((p,i)=>p.ugc&&p.listed?i:-1).filter(i=>i>=0);
+ SECTIONS=[1,2,3,4,5].map(lv=>({lv,ids:PUZZLES.map((p,i)=>!p.ugc&&!p.hidden&&p.lv===lv?i:-1).filter(i=>i>=0)})).filter(g=>g.ids.length);
+ const u=LANG==="ja"?PUZZLES.map((p,i)=>p.ugc&&p.listed?i:-1).filter(i=>i>=0):[]; // みんなの投稿は日本語のときだけ
  if(u.length)SECTIONS.push({lv:"u",ids:u});
 }
 buildSections();
-const secLabel=g=>g.lv==="u"?"みんなの投稿":`難易度<b>${STARS(g.lv)}</b>`,navLabel=g=>g.lv==="u"?"✒投稿":LVN[g.lv];
+const secLabel=g=>g.lv==="u"?tr("ugc"):tr("lvsec",STARS(g.lv)),navLabel=g=>g.lv==="u"?tr("navugc"):LVN[g.lv];
 /* みんなの投稿を読み込んで本棚に足す（公開中のもの） */
 const addUgc=(q,listed)=>{let i=PUZZLES.findIndex(x=>x.id===q.id);q.em=ICON[q.icon]||ICON.book;q.listed=listed;if(i<0){PUZZLES.push(q);i=PUZZLES.length-1}else if(listed)PUZZLES[i]=q;return i};
 async function postsApi(body){
@@ -271,7 +358,6 @@ async function postsApi(body){
  if(!r.ok||!d){const e=new Error("http");e.code=(d&&d.error)||("http_"+r.status);throw e}
  return d;
 }
-let LANG="ja";
 /* ===== 正答率・いいね・並べ替え ===== */
 let STATS={},LIKED=new Set(),SORT="lv";
 try{LIKED=new Set(JSON.parse(localStorage.getItem("slabo-likes")||"[]"));SORT=localStorage.getItem("slabo-sort")||"lv"}catch(e){}
@@ -279,7 +365,7 @@ const MINN=5; // 結果が5人未満の問題は正答率を出さない
 const rateOf=p=>{const t=STATS[p.id];return t&&t[1]>=MINN?Math.round(t[0]/t[1]*100):null};
 const nOf=p=>{const t=STATS[p.id];return t?t[1]:0};
 const likesOf=p=>{const t=STATS[p.id];return t?t[2]:0};
-const SORTS={lv:"難易度別",rate:"正答率が高い順",like:"評価が高い順"};
+const SORTS={lv:tr("sort_lv"),rate:tr("sort_rate"),like:tr("sort_like")};
 function viewSections(){
  if(SORT==="lv")return SECTIONS;
  const ids=SECTIONS.flatMap(g=>g.ids);
@@ -301,24 +387,24 @@ async function toggleLike(p,btn){
  btn.outerHTML=likeBtn(p);bindLike(p);SFX.play(on?"ok":"tick");
  try{const r=await postsApi({op:"like",id:p.id,on});t[2]=r.n;const b=$(".like");if(b){b.outerHTML=likeBtn(p);bindLike(p)}}catch(e){}
 }
-const likeBtn=p=>`<button class="btn like${LIKED.has(p.id)?" on":""}" aria-pressed="${LIKED.has(p.id)}">${LIKED.has(p.id)?"♥":"♡"} いいね ${likesOf(p)||""}</button>`;
+const likeBtn=p=>`<button class="btn like${LIKED.has(p.id)?" on":""}" aria-pressed="${LIKED.has(p.id)}">${LIKED.has(p.id)?"♥":"♡"} ${tr("like")} ${likesOf(p)||""}</button>`;
 const bindLike=p=>app.querySelectorAll(".like").forEach(b=>b.onclick=()=>toggleLike(p,b));
-const statLine=p=>{const r=rateOf(p),n=nOf(p);return `<div class="stat">${r==null?`正答率 —${n?`（${n}人）`:""}`:`正答率 <b>${r}%</b>（${n}人）`} ・ ♥ ${likesOf(p)}</div>`};
+const statLine=p=>{const r=rateOf(p),n=nOf(p);return `<div class="stat">${r==null?`${tr("rate")} —${n?tr("ppl",n):""}`:`${tr("rate")} <b>${r}%</b>${tr("ppl",n)}`} ・ ♥ ${likesOf(p)}</div>`};
 
 /* ===== お知らせ（メールボックス） ===== */
 let NOTICES=[];
 const readId=()=>{try{return+localStorage.getItem("slabo-read")||0}catch(e){return 0}};
 const unread=()=>NOTICES.filter(n=>n.id>readId()).length;
-const mailBtn=()=>`<button class="ic mail" aria-label="お知らせ${unread()?`（未読${unread()}件）`:""}" title="お知らせ">📮${unread()?`<span class="badge">${unread()}</span>`:""}</button>`;
+const mailBtn=()=>`<button class="ic mail" aria-label="${tr("news")}${unread()?tr("unread",unread()):""}" title="${tr("news")}">📮${unread()?`<span class="badge">${unread()}</span>`:""}</button>`;
 async function loadNotices(){
  try{const d=await postsApi({op:"notices"});NOTICES=(d.notices||[]).filter(n=>!n.lang||n.lang===LANG);document.querySelectorAll(".ic.mail").forEach(b=>{b.outerHTML=mailBtn()});bindMail()}catch(e){}
 }
 const linkify=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>");
 function openMail(){
- const box=document.createElement("div");box.className="mbox";box.setAttribute("role","dialog");box.setAttribute("aria-label","お知らせ");
+ const box=document.createElement("div");box.className="mbox";box.setAttribute("role","dialog");box.setAttribute("aria-label",tr("news"));
  const last=readId();
- box.innerHTML=`<div class="mpanel"><div class="mhead"><b>📮 お知らせ</b><button class="ic" id="mclose" aria-label="閉じる">✕</button></div>
-${NOTICES.length?NOTICES.map(n=>`<details class="mitem"${n.id>last?" open":""}><summary>${n.id>last?'<span class="new">NEW</span>':""}${esc(n.title)}<small>${new Date(n.created).toLocaleDateString("ja-JP")}</small></summary><div>${linkify(n.body)}</div></details>`).join(""):'<p class="tag">お知らせはまだありません。</p>'}</div>`;
+ box.innerHTML=`<div class="mpanel"><div class="mhead"><b>📮 ${tr("news")}</b><button class="ic" id="mclose" aria-label="${tr("close")}">✕</button></div>
+${NOTICES.length?NOTICES.map(n=>`<details class="mitem"${n.id>last?" open":""}><summary>${n.id>last?'<span class="new">NEW</span>':""}${esc(n.title)}<small>${new Date(n.created).toLocaleDateString(tr("locale"))}</small></summary><div>${linkify(n.body)}</div></details>`).join(""):`<p class="tag">${tr("noNews")}</p>`}</div>`;
  document.body.appendChild(box);lockScroll(true);
  const close=()=>{box.remove();lockScroll(false);document.querySelectorAll(".ic.mail").forEach(b=>{b.outerHTML=mailBtn()});bindMail()};
  box.onclick=e=>{if(e.target===box)close()};$("#mclose").onclick=close;$("#mclose").focus();
@@ -396,9 +482,9 @@ let busy=false,shelfY=0;
 function spineHTML(p,i,extra,mode){
  const s=ST[p.id];
  const r=mode==="rate"?rateOf(p):null,badge=mode==="rate"?(r==null?"":`<span class="sb">${r}%</span>`):mode==="like"&&likesOf(p)?`<span class="sb">♥${likesOf(p)}</span>`:"";
- return `<button class="bk${s&&s.done&&!s.gaveup?" done":""}" data-i="${i}" aria-label="${esc(p.title)}（難易度${LVN[p.lv]}）" style="width:${bw(p)}px;--c:${p.c};--lab:${p.lab};${extra||""}">
+ return `<button class="bk${s&&s.done&&!s.gaveup?" done":""}" data-i="${i}" aria-label="${esc(p.title)}（${tr("lvaria",LVN[p.lv])}）" style="width:${bw(p)}px;--c:${p.c};--lab:${p.lab};${extra||""}">
 <i class="rb" style="top:6%"></i><i class="rb" style="top:14%"></i><span class="lv lvt" aria-hidden="true">${"<i></i>".repeat(p.lv)}</span>
-<span class="lb"><span style="font-size:${Math.min(12,86/p.title.length)*K}px">${esc(p.title)}</span></span>
+<span class="lb"><span style="font-size:${(LANG==="en"?Math.min(11,150/Math.max(10,p.title.length)):Math.min(12,86/p.title.length))*K}px">${esc(p.title)}</span></span>
 <i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i>${badge}</button>`;
 }
 const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient><clipPath id="hgT"><path d="M9.5 7.5h15c0 13.5-6 16.5-7 23.5h-1c-1-7-7-10-7-23.5z"/></clipPath><clipPath id="hgB"><path d="M16.5 31h1c1 7 7 10 7 24h-15c0-14 6-17 7-24z"/></clipPath></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><line class="sm" x1="17" y1="31" x2="17" y2="45" stroke="#e2c488" stroke-width=".9" stroke-dasharray="1.4 1.2" opacity="0"/><rect class="st" clip-path="url(#hgT)" x="8" y="31" width="18" height="0" fill="#d8b878"/><rect class="sb" clip-path="url(#hgB)" x="8" y="45" width="18" height="10" fill="#d8b878"/></svg>`;
@@ -413,13 +499,13 @@ function shelf(){
  const bays=viewSections().map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">${g.lv==="s"?SORTS[SORT]:secLabel(g)}</span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
   packRows(g.ids).map(r=>`<div class="bay">${r.ids.map(i=>spineHTML(PUZZLES[i],i,"",SORT)).join("")}${deco(r.left)}</div><div class="board"></div>`).join("")).join("");
  const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
- app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${mailBtn()}${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
-<div class="sortbar"><label for="sort">並べ替え</label><select id="sort">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?" selected":""}>${v}</option>`).join("")}</select></div>
-<nav class="lvnav" aria-label="難易度で探す"${SORT!=="lv"?" hidden":""}>${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?"みんなの投稿":"難易度"+LVN[g.lv]}">${navLabel(g)}</button>`).join("")}</nav>
-<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/post">✒ 問題を投稿する</a><br><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/terms">利用規約</a> ・ <a href="/privacy">プライバシーポリシー</a> ・ <a href="/tokushoho">特定商取引法に基づく表記</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
+ app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;left:0;top:-4px;z-index:5">${langSel("lang2")}</span><span style="position:absolute;right:0;top:-6px;z-index:5">${mailBtn()}${sndBtn()}</span><small>S-labo</small><b>${tr("title")}</b><p>${tr("pick")}　<span style="opacity:.8">${tr("solved")} ${cleared}/${PUZZLES.filter(p=>!p.hidden&&(!p.ugc||p.listed)).length}</span></p></div>
+<div class="sortbar"><label for="sort">${tr("sortLabel")}</label><select id="sort">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?" selected":""}>${v}</option>`).join("")}</select></div>
+<nav class="lvnav" aria-label="${tr("navAria")}"${SORT!=="lv"?" hidden":""}>${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?tr("ugc"):tr("lvaria",LVN[g.lv])}">${navLabel(g)}</button>`).join("")}</nav>
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">${tr("library")}</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot">${LANG==="ja"?`<a href="/post">${tr("post")}</a><br>`:""}<a href="/howto">${tr("howto")}</a> ・ <a href="/about">${tr("about")}</a> ・ <a href="/terms">${tr("terms")}</a> ・ <a href="/privacy">${tr("privacy")}</a> ・ <a href="/tokushoho">${tr("tokushoho")}</a><br>${tr("death")}${SITE.operator?` ・ ${tr("op")}${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
- app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();bindMail();
+ app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();bindMail();bindLang("lang2");
  $("#sort").onchange=e=>{SORT=e.target.value;try{localStorage.setItem("slabo-sort",SORT)}catch(_){}shelf()};
 }
 
@@ -441,7 +527,7 @@ function buildBook(p,g){
 <div class="fc pt" style="left:0;top:${H-ins-pt/2}px;width:${W-ins}px;height:${pt}px;transform:rotateX(-90deg)"></div>
 <div class="fc pgb tpg" style="left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform:translateZ(${T/2-b}px)"><small>${esc(p.cat)}</small><span class="orn">❦</span><b style="font-size:${Math.min(1.5,9.6/p.title.length).toFixed(2)}em">${esc(p.title)}</b><i></i><span>${STARS(p.lv)}</span></div>
 <div class="lf l1" style="position:absolute;left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform-origin:0 50%;transform-style:preserve-3d"><div class="fc pgb"></div><div class="fc pgl" style="transform:rotateY(180deg)"></div></div>
-<div class="lf l2" style="position:absolute;left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform-origin:0 50%;transform-style:preserve-3d"><div class="fc pgb"></div><div class="fc pgl col" style="transform:rotateY(180deg)"><span>S-labo 水平思考文庫</span><span>第${PUZZLES.indexOf(p)+1}巻</span></div></div>
+<div class="lf l2" style="position:absolute;left:0;top:${ins}px;width:${W-ins}px;height:${H-2*ins}px;transform-origin:0 50%;transform-style:preserve-3d"><div class="fc pgb"></div><div class="fc pgl col" style="transform:rotateY(180deg)"><span>${tr("library")}</span><span>${tr("vol",PUZZLES.indexOf(p)+1)}</span></div></div>
 <div class="cvw" style="position:absolute;inset:0"><div class="fc lea cv"><span class="cn" style="left:1.3em;top:1em">${CN}</span><span class="cn" style="right:.9em;top:1em;transform:scaleX(-1)">${CN}</span><span class="cn" style="left:1.3em;bottom:1em;transform:scaleY(-1)">${CN}</span><span class="cn" style="right:.9em;bottom:1em;transform:scale(-1)">${CN}</span><small>${esc(p.cat)}</small><div class="em">${p.em}</div><b style="font-size:${Math.min(1.45,9.2/p.title.length).toFixed(2)}em">${esc(p.title)}</b><span class="lvx">${"★".repeat(p.lv)}</span></div><div class="fc cvi"></div></div>
 </div>`;
  {const sb=st.querySelector(".sp .bk");sb.removeAttribute("data-i");sb.tabIndex=-1;sb.setAttribute("aria-hidden","true")}
@@ -600,7 +686,7 @@ function bindToys(){
   toy(el,[{transform:"none"},{transform:"rotate(9deg)",offset:.3},{transform:"rotate(-3deg)",offset:.6},{transform:"rotate(1deg)",offset:.8},{transform:"none"}],700,
    ()=>{SFX.play("tick");SFX.play("knock",.2)})});
 }
-const sndBtn=()=>`<button class="ic snd" aria-label="効果音のオン・オフ" title="効果音">${SFX.on?"🔊":"🔇"}</button>`;
+const sndBtn=()=>`<button class="ic snd" aria-label="${tr("snd")}" title="${tr("sndT")}">${SFX.on?"🔊":"🔇"}</button>`;
 function bindSnd(){app.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{const v=SFX.toggle();app.querySelectorAll(".snd").forEach(x=>x.textContent=v?"🔊":"🔇")})}
 
 async function openBook(i){
@@ -642,14 +728,14 @@ async function closeBook(i){
 /* 1日の質問回数（ヒント・解答は数えない）。数えるのはサーバー側、ここは表示用 */
 let CID="";try{CID=localStorage.getItem("slabo-cid")||"";if(!/^[A-Za-z0-9_-]{8,64}$/.test(CID)){CID=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g,"");localStorage.setItem("slabo-cid",CID)}}catch(e){CID=CID||"tmp"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 let QLEFT=null,QLIMIT=20,qAt=0,QID="";
-function quotaText(){return QLEFT===null?"":QLEFT>0?`この問題の質問 あと${QLEFT}回（ヒント・解答は回数に入りません）`:"この問題の質問はおしまいです。ヒントと解答はこのまま使えます（明日0時にまた質問できます）"}
+function quotaText(){return QLEFT===null?"":QLEFT>0?tr("qLeft",QLEFT):tr("qOver")}
 function showQuota(){const e=$("#quota");if(e)e.textContent=quotaText();const b=$("#ask");if(b&&QLEFT===0)b.disabled=true}
 async function loadQuota(id,force){if(id!==QID){QID=id;QLEFT=null;qAt=0}if(!force&&QLEFT!==null&&Date.now()-qAt<60000)return showQuota();try{const r=await ai("quota",{id});if(id===QID&&typeof r.remaining==="number"){QLEFT=r.remaining;QLIMIT=r.limit||QLIMIT;qAt=Date.now()}}catch(e){}showQuota()}
 async function ai(kind,body){
  if(navigator.onLine===false){const e=new Error("offline");e.code="offline";throw e}
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
  let res;
- try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","X-Client-Id":CID},body:JSON.stringify(Object.assign({kind},body)),signal:ctl.signal})}
+ try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","X-Client-Id":CID},body:JSON.stringify(Object.assign({kind,lang:LANG},body)),signal:ctl.signal})}
  catch(err){const e=new Error("network");e.code=ctl.signal.aborted?"timeout":(navigator.onLine===false?"offline":"network");throw e}
  finally{clearTimeout(tm)}
  let data=null;try{data=await res.json()}catch(_){}
@@ -658,31 +744,31 @@ async function ai(kind,body){
 }
 function errMsg(e){
  const c=e&&e.code;
- if(c==="offline")return "オフラインのため、AIに質問できません。用意されたヒントと⚙の真相は使えます。";
- if(c==="puzzle_limit")return "この問題の質問は"+QLIMIT+"回までです。ヒントと解答はこのまま使えます（明日0時にまた質問できます）。";
- if(c==="daily_limit")return "今日はたくさん質問されたので、ここまでにしています。明日0時にまた質問できます。ヒントと解答はこのまま使えます。";
- if(c==="rate_limited")return "質問が続いて混み合っています。少し待ってからもう一度どうぞ。";
- if(c==="not_configured")return "AIの準備ができていません（サイトの設定中です）。ヒントと⚙の真相は使えます。";
- if(c==="timeout")return "AIの応答に時間がかかっています。もう一度どうぞ。";
- if(c==="bad_request")return "入力をうまく読み取れませんでした。言い回しを変えてみてください。";
- return "うまく通信できませんでした。少し待ってからもう一度どうぞ。";
+ if(c==="offline")return tr("e_offline");
+ if(c==="puzzle_limit")return tr("e_puzzle",QLIMIT);
+ if(c==="daily_limit")return tr("e_daily");
+ if(c==="rate_limited")return tr("e_rate");
+ if(c==="not_configured")return tr("e_conf");
+ if(c==="timeout")return tr("e_timeout");
+ if(c==="bad_request")return tr("e_bad");
+ return tr("e_net");
 }
 const clean=t=>String(t).replace(/[〈〉《》]/g,"").slice(0,300);
-const LBL={y:"はい",n:"いいえ",x:"関係ない"};
+const LBL={y:tr("yes"),n:tr("no"),x:tr("irr")};
 
 /* ================= 本の中（ゲーム） ================= */
 function game(i){
  const p=PUZZLES[i],s=ST[p.id]||(ST[p.id]=fresh());
  app.className="page";
- app.innerHTML=`<header class="gh"><button class="ic" id="back" aria-label="本を閉じて本棚に戻る">←</button><div class="t"><small>${esc(p.cat)}</small><b>${esc(p.title)}</b></div><span class="cnt" aria-label="質問数">💬 ${s.log.length}</span>${sndBtn()}<button class="ic" id="gear" aria-label="設定">⚙</button></header>
-<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}${likeBtn(p)}<button class="btn" id="shr">🔗 この問題を共有</button>${p.ugc?`<button class="btn" id="rep">🚩 通報する</button>`:""}</div><div id="repbox"></div><div class="msg" id="setmsg" role="status"></div></div>
-<div class="sec"><span>？ 状況</span><i aria-label="難易度${LVN[p.lv]}">${STARS(p.lv)}</i></div>
-<div class="card story">${esc(p.story)}${p.ugc?`<small class="by">作：${esc(p.pen||"名無しの作者")}</small>`:""}</div>${statLine(p)}
-<div class="card"><b>質問ログ</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):'<div class="tag">「はい」「いいえ」で答えられる質問をしてみよう</div>'}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ヒント${k+1}：${esc(h)}</div>`).join("")}</div>
-<div id="play">${s.done?result(p,s):`<label class="tag" for="q">質問</label><textarea id="q" maxlength="120" placeholder="例：男は一人で食事をしていた？"></textarea>
-<div class="row"><button class="btn pri" id="ask">質問する</button><button class="btn" id="hint">💡 ヒント</button><button class="btn" id="open">🎯 解答</button></div>
+ app.innerHTML=`<header class="gh"><button class="ic" id="back" aria-label="${tr("back")}">←</button><div class="t"><small>${esc(p.cat)}</small><b>${esc(p.title)}</b></div><span class="cnt" aria-label="${tr("qcount")}">💬 ${s.log.length}</span>${sndBtn()}<button class="ic" id="gear" aria-label="${tr("gear")}">⚙</button></header>
+<div id="set" class="card"><div class="row"><button class="btn" id="rs">${tr("restart")}</button>${s.done?"":`<button class="btn" id="give">${tr("giveup")}</button>`}${likeBtn(p)}<button class="btn" id="shr">${tr("share")}</button>${p.ugc?`<button class="btn" id="rep">🚩 通報する</button>`:""}</div><div id="repbox"></div><div class="msg" id="setmsg" role="status"></div></div>
+<div class="sec"><span>${tr("situation")}</span><i aria-label="${tr("lvaria",LVN[p.lv])}">${STARS(p.lv)}</i></div>
+<div class="card story">${esc(p.story)}${p.ugc?`<small class="by">${tr("by")}${esc(p.pen||tr("anon"))}</small>`:""}</div>${statLine(p)}
+<div class="card"><b>${tr("log")}</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):`<div class="tag">${tr("logEmpty")}</div>`}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ${tr("hintN",k+1)}：${esc(h)}</div>`).join("")}</div>
+<div id="play">${s.done?result(p,s):`<label class="tag" for="q">${tr("qLabel")}</label><textarea id="q" maxlength="${LANG==="en"?240:120}" placeholder="${tr("qPh")}"></textarea>
+<div class="row"><button class="btn pri" id="ask">${tr("ask")}</button><button class="btn" id="hint">${tr("hint")}</button><button class="btn" id="open">${tr("solve")}</button></div>
 <div class="tag" id="quota" role="status"></div>
-<div id="ansbox" class="card"><label class="tag" for="ans">あなたの推理</label><textarea id="ans" maxlength="300" placeholder="真相を自分の言葉で書いてください"></textarea><div class="row"><button class="btn pri" id="send">この答えで解答</button></div></div>
+<div id="ansbox" class="card"><label class="tag" for="ans">${tr("ansLabel")}</label><textarea id="ans" maxlength="${LANG==="en"?500:300}" placeholder="${tr("ansPh")}"></textarea><div class="row"><button class="btn pri" id="send">${tr("send")}</button></div></div>
 <div class="msg" id="msg" role="status"></div>`}</div>`;
  $("#back").onclick=()=>{SFX.unlock();closeBook(i)};
  $("#gear").onclick=()=>$("#set").classList.toggle("on");
@@ -699,14 +785,14 @@ function game(i){
  $("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#ask").click()}};
 
  $("#ask").onclick=async()=>{
-  const q=clean($("#q").value.trim());if(!q)return msg("質問を入力してください。");
-  if(openQuestion(q))return msg(OPEN_Q_MSG);
-  lock(true);msg("🕯 考え中…");
+  const q=clean($("#q").value.trim());if(!q)return msg(tr("needQ"));
+  if(openQuestion(q,LANG))return msg(OPEN_Q[LANG]);
+  lock(true);msg(tr("thinking"));
   try{
    const r=await ai("ask",{id:p.id,q,log:s.log.slice(-80)});
    const a=String(r&&r.a||"").toLowerCase(),note=String(r&&r.note||"").slice(0,r&&r.local?120:40);
    if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
-   if(a==="invalid"){lock(false);showQuota();return msg(note||"「はい」か「いいえ」で答えられる形で質問してください。")}
+   if(a==="invalid"){lock(false);showQuota();return msg(note||tr("invalidQ"))}
    if(typeof r.remaining==="number"){QLEFT=r.remaining;qAt=Date.now()}
    s.log.push({q,a:a==="yes"?"y":a==="no"?"n":"x",note:a==="irrelevant"?"":note});save();SFX.play("tick");game(i);$("#q").focus();
   }catch(e){lock(false);if(e.code==="puzzle_limit"||e.code==="daily_limit"){QLEFT=0;qAt=Date.now();showQuota()}msg(errMsg(e))}
@@ -714,8 +800,8 @@ function game(i){
 
  $("#hint").onclick=async()=>{
   const n=s.hints.length;
-  if(n>=p.hints.length+2)return msg("これ以上のヒントはありません。質問を重ねてみよう。");
-  lock(true);msg("🕯 ヒントを探しています…");
+  if(n>=p.hints.length+2)return msg(tr("noHint"));
+  lock(true);msg(tr("findHint"));
   let h=null;
   try{
    const r=await ai("hint",{id:p.id,log:s.log.slice(-80),hints:s.hints});
@@ -726,35 +812,35 @@ function game(i){
  };
 
  $("#send").onclick=async()=>{
-  const a=clean($("#ans").value.trim());if(!a)return msg("解答を入力してください。");
-  lock(true);msg("🕯 判定中…（少し時間がかかります）");
+  const a=clean($("#ans").value.trim());if(!a)return msg(tr("needA"));
+  lock(true);msg(tr("judging"));
   try{
    const r=await ai("judge",{id:p.id,answer:a,log:s.log.slice(-80)});
    const v=String(r&&r.r||"").toLowerCase(),cm=String(r&&r.comment||"").slice(0,80);
    if(v==="correct"){SFX.play("ok");SFX.play("flip",.5);s.done=true;s.gaveup=false;s.comment=cm;s.score=Math.max(0,100-s.log.length*3-s.wrong*10-s.hints.length*8);save();game(i)}
-   else{SFX.play(v==="close"?"near":"ng");s.wrong++;save();lock(false);msg((v==="close"?"惜しい！ ":"ちがうようです。 ")+cm)}
+   else{SFX.play(v==="close"?"near":"ng");s.wrong++;save();lock(false);msg((v==="close"?tr("closeA"):tr("wrongA"))+cm)}
   }catch(e){lock(false);msg(errMsg(e))}
  };
 }
 function result(p,s){
- if(s.gaveup)return `<div class="card res"><div class="big">📖</div><h2>真相</h2><p class="tag">質問 ${s.log.length}回 ／ ヒント ${s.hints.length}回</p></div>
+ if(s.gaveup)return `<div class="card res"><div class="big">📖</div><h2>${tr("truth")}</h2><p class="tag">${tr("qh",s.log.length,s.hints.length)}</p></div>
 <div class="card">${esc(p.truth)}</div>
-<div class="row">${likeBtn(p)}<button class="btn" id="shr2">🔗 友だちに出題する</button></div><div class="msg" id="shrmsg" role="status"></div>
-<div class="row"><button class="btn pri" id="again">もう一度挑戦</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
- const rank=s.score>=80?"名探偵 🏆":s.score>=60?"推理上手 🎖️":s.score>=40?"見習い探偵 🔎":"粘り勝ち 💪";
- return `<div class="card res"><div class="big">🎉 正解！</div><h2>${rank}</h2><p>スコア <b>${s.score}</b> 点<br><span class="tag">質問 ${s.log.length}回 ／ 誤答 ${s.wrong}回 ／ ヒント ${s.hints.length}回</span></p>${s.comment?`<p class="tag">${esc(s.comment)}</p>`:""}</div>
-<div class="card"><span class="tag">真相</span><br>${esc(p.truth)}</div>
-${tipHTML("楽しんでもらえたら、応援していただけると次の物語づくりの励みになります。")}${adHTML("adSlotResult")}
-<div class="row">${likeBtn(p)}<button class="btn" id="shr2">🔗 友だちに出題する</button></div><p class="tag" style="text-align:center">良い問題だと思ったら「いいね」をどうぞ。評価が高い順の並べ替えに使われます。</p><div class="msg" id="shrmsg" role="status"></div>
-<div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
+<div class="row">${likeBtn(p)}<button class="btn" id="shr2">${tr("friend")}</button></div><div class="msg" id="shrmsg" role="status"></div>
+<div class="row"><button class="btn pri" id="again">${tr("retry")}</button><button class="btn pri" id="home">${tr("home")}</button></div>`;
+ const rank=T(s.score>=80?"r1":s.score>=60?"r2":s.score>=40?"r3":"r4");
+ return `<div class="card res"><div class="big">${tr("correct")}</div><h2>${rank}</h2><p>${tr("score",s.score)}<br><span class="tag">${tr("qwh",s.log.length,s.wrong,s.hints.length)}</span></p>${s.comment?`<p class="tag">${esc(s.comment)}</p>`:""}</div>
+<div class="card"><span class="tag">${tr("truth")}</span><br>${esc(p.truth)}</div>
+${tipHTML(tr("tipMsg"))}${adHTML("adSlotResult")}
+<div class="row">${likeBtn(p)}<button class="btn" id="shr2">${tr("friend")}</button></div><p class="tag" style="text-align:center">${tr("likeNote")}</p><div class="msg" id="shrmsg" role="status"></div>
+<div class="row"><button class="btn pri" id="again">${tr("again")}</button><button class="btn pri" id="home">${tr("home")}</button></div>`;
 }
 /* ================= 共有・通報 ================= */
 async function shareP(p,out,s){
- const url=location.origin+"/q/"+p.id;
- const text=s&&!s.gaveup?`「${p.title}」の真相を解いた！あなたはわかる？ #水平思考クイズ`:`「${p.title}」の真相がわかる？ #水平思考クイズ`;
- if(navigator.share){try{await navigator.share({title:p.title+"｜S-labo水平思考クイズ",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const url=location.origin+"/q/"+p.id+(LANG==="ja"?"":"?lang="+LANG);
+ const text=s&&!s.gaveup?tr("shareWin",p.title):tr("shareAsk",p.title);
+ if(navigator.share){try{await navigator.share({title:p.title+"｜"+tr("site"),text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  let ok=false;try{await navigator.clipboard.writeText(text+"\n"+url);ok=true}catch(e){}
- out.innerHTML=`${ok?"リンクをコピーしました。":"このリンクを共有してください："}<br><span class="tag">${esc(url)}</span><br><a href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">𝕏 でポストする</a>`;
+ out.innerHTML=`${ok?tr("copied"):tr("copyThis")}<br><span class="tag">${esc(url)}</span><br><a href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}" target="_blank" rel="noopener">${tr("postX")}</a>`;
 }
 function reportForm(p,box){
  if(box.innerHTML){box.innerHTML="";return}
@@ -776,9 +862,9 @@ addEventListener("appinstalled",()=>{deferredPrompt=null;const el=$("#inst");if(
 function showInstall(){
  const el=$("#inst");if(!el||standalone()||instOff())return;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(deferredPrompt){el.innerHTML=`📲 ホーム画面に追加すると、アプリのように遊べます<br><button id="instGo">ホーム画面に追加</button><button class="x" id="instX">閉じる</button>`;el.classList.add("on");
+ if(deferredPrompt){el.innerHTML=`${tr("inst1")}<br><button id="instGo">${tr("inst2")}</button><button class="x" id="instX">${tr("close")}</button>`;el.classList.add("on");
   $("#instGo").onclick=async()=>{deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;el.classList.remove("on")}}
- else if(ios){el.innerHTML=`📲 共有ボタン（□↑）→「ホーム画面に追加」で、アプリのように遊べます<br><button class="x" id="instX">閉じる</button>`;el.classList.add("on")}
+ else if(ios){el.innerHTML=`${tr("instIos")}<br><button class="x" id="instX">${tr("close")}</button>`;el.classList.add("on")}
  else return;
  $("#instX").onclick=()=>{el.classList.remove("on");try{localStorage.setItem("slabo-inst","off")}catch(e){}};
 }
@@ -805,11 +891,13 @@ const MANSION=`<svg viewBox="-400 0 1200 866" preserveAspectRatio="xMidYMax slic
 </g>
 </svg>`;
 function gate(){
- const g=document.createElement("div");g.className="gate";g.setAttribute("role","dialog");g.setAttribute("aria-label","スタート画面");
+ const g=document.createElement("div");g.className="gate";g.setAttribute("role","dialog");g.setAttribute("aria-label",tr("gateAria"));
  g.innerHTML=`<div class="gscene">${MANSION}</div><div class="gflash"></div>
-<div class="gtop"><small>S-labo</small><b>水平思考クイズ</b><p>月夜の館に、謎の本が眠っている</p></div>
-<div class="gbot"><button class="gstart" id="gstart">START<small>扉をひらく</small></button></div>`;
+<div class="gtop"><small>S-labo</small><b>${tr("title")}</b><p>${tr("gateSub")}</p></div>
+<div class="glang">${langSel("lang1")}</div>
+<div class="gbot"><button class="gstart" id="gstart">START<small>${tr("gateOpen")}</small></button></div>`;
  document.body.appendChild(g);lockScroll(true);
+ bindLang("lang1");
  const btn=g.querySelector("#gstart");setTimeout(()=>btn.focus({preventScroll:true}),50);
  btn.onclick=async()=>{
   if(g._go)return;g._go=1;SFX.unlock();
