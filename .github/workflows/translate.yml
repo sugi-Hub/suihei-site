@@ -1,0 +1,39 @@
+name: 問題の翻訳と点検
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "翻訳する問題のID（カンマ区切り。空なら全問）"
+        default: ""
+      langs:
+        description: "言語（カンマ区切り）"
+        default: "en,zh"
+      model:
+        description: "使うモデル"
+        default: "gpt-5.4-mini"
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 翻訳と点検
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IDS: ${{ inputs.ids }}
+          LANGS: ${{ inputs.langs }}
+          MODEL: ${{ inputs.model }}
+        run: node tests/translate.mjs
+      - name: 結果を i18n-draft ブランチに保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B i18n-draft
+          git add i18n
+          git commit -m "翻訳の下書き（自動）" || echo "no changes"
+          git push -f origin i18n-draft
