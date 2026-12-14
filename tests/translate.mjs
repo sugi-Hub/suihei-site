@@ -46,6 +46,7 @@ JSON: {"verdict":"ok|fix|ng","problems":[],"fixed":null}
 Original (Japanese): ${src(p)}
 Translation (${lang}): ${JSON.stringify(t)}`;
 
+fs.mkdirSync("i18n", { recursive: true });
 const out = Object.fromEntries(LANGS.map((l) => [l, load(`i18n/${l}.json`)]));
 const review = load("i18n/review.json");
 const jobs = []; for (const p of targets) for (const l of LANGS) jobs.push([p, l]);
@@ -60,7 +61,7 @@ async function work() {
     if (rv.verdict === "ng") t.hide = true;
     out[l][p.id] = { title: t.title, cat: t.cat, story: t.story, truth: t.truth, hints: t.hints, ...(t.hide ? { hide: true } : {}) };
     (review[p.id] ||= {})[l] = { verdict: rv.verdict || "error", problems: rv.problems || [], note: t.note || "" };
-    if (++done % 20 === 0) console.log("progress", done, "/", jobs.length);
+    if (++done % 20 === 0) { console.log("progress", done, "/", jobs.length); for (const l of LANGS) fs.writeFileSync(`i18n/${l}.json`, JSON.stringify(out[l], null, 1)); }
   }
 }
 await Promise.all(Array.from({ length: 6 }, work));
