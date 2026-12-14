@@ -141,6 +141,23 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 #repbox select,#repbox textarea{width:100%;margin:6px 0;font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--paper);color:var(--tx)}
 #setmsg,#shrmsg{font-size:.85rem}
 #set .row,#play .row{flex-wrap:wrap}
+.stat{text-align:right;font-size:.8rem;color:var(--sub);margin:-6px 0 12px}
+.btn.like.on{background:#a63a4a;color:#fff;border-color:#a63a4a}
+.sortbar{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;color:#f0dfb4;font-size:.82rem}
+.sortbar select{background:rgba(0,0,0,.4);color:#f0dfb4;border:1px solid rgba(216,184,102,.5);border-radius:999px;padding:3px 10px;font:inherit}
+.bk .sb{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);z-index:3;font:700 calc(9px*var(--k)) sans-serif;color:#2a1a0a;background:#f0d890;border-radius:3px;padding:0 2px;white-space:nowrap;box-shadow:0 1px 2px #000a}
+.ic.mail{position:relative}
+.ic.mail .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:#c0392b;color:#fff;font:700 10px/16px sans-serif;text-align:center;padding:0 3px}
+.mbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:calc(40px + env(safe-area-inset-top,0px)) 12px 20px;overflow-y:auto}
+.lvnav[hidden]{display:none}
+.mpanel{width:min(520px,100%);background:#f3e6c4;color:#2a1f12;border:1px solid #b49a62;border-radius:10px;padding:10px 16px 16px;box-shadow:0 10px 40px #000}
+.mhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b49a62;padding-bottom:6px;margin-bottom:6px}
+.mitem{border-bottom:1px dashed #b49a62;padding:8px 0}
+.mitem summary{cursor:pointer;font-weight:700}
+.mitem summary small{display:block;font-weight:400;color:#6e5a3c;font-size:.75rem}
+.mitem a{color:#2d4a7c}.mpanel .ic{color:#2a1f12}
+.mitem div{margin-top:6px;font-size:.92rem;line-height:1.8}
+.mitem .new{background:#c0392b;color:#fff;font-size:.65rem;border-radius:3px;padding:0 4px;margin-right:6px;vertical-align:2px}
 .foot{margin:18px 0 0;text-align:center;color:#c9b48a;opacity:.75;font-size:.78rem}
 .foot a{color:#e8d3a0}
 /* ===== スタート画面（月夜の館） ===== */
@@ -254,6 +271,62 @@ async function postsApi(body){
  if(!r.ok||!d){const e=new Error("http");e.code=(d&&d.error)||("http_"+r.status);throw e}
  return d;
 }
+let LANG="ja";
+/* ===== 正答率・いいね・並べ替え ===== */
+let STATS={},LIKED=new Set(),SORT="lv";
+try{LIKED=new Set(JSON.parse(localStorage.getItem("slabo-likes")||"[]"));SORT=localStorage.getItem("slabo-sort")||"lv"}catch(e){}
+const MINN=5; // 結果が5人未満の問題は正答率を出さない
+const rateOf=p=>{const t=STATS[p.id];return t&&t[1]>=MINN?Math.round(t[0]/t[1]*100):null};
+const nOf=p=>{const t=STATS[p.id];return t?t[1]:0};
+const likesOf=p=>{const t=STATS[p.id];return t?t[2]:0};
+const SORTS={lv:"難易度別",rate:"正答率が高い順",like:"評価が高い順"};
+function viewSections(){
+ if(SORT==="lv")return SECTIONS;
+ const ids=SECTIONS.flatMap(g=>g.ids);
+ const key=SORT==="rate"?(i=>rateOf(PUZZLES[i])):(i=>likesOf(PUZZLES[i]));
+ ids.sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return PUZZLES[a].lv-PUZZLES[b].lv;if(x==null)return 1;if(y==null)return -1;return y-x||PUZZLES[a].lv-PUZZLES[b].lv});
+ return [{lv:"s",ids}];
+}
+async function loadStats(){
+ try{const d=await postsApi({op:"stats"});STATS=d.stats||{};if(app.className==="room"&&!busy&&SORT!=="lv"){const y=scrollY;shelf();scrollTo(0,y)}}catch(e){}
+}
+function sendResult(p,s){
+ if(s.sent)return;s.sent=1;save();
+ postsApi({op:"result",id:p.id,ok:!s.gaveup}).then(()=>{const t=STATS[p.id]||(STATS[p.id]=[0,0,0]);t[1]++;if(!s.gaveup)t[0]++}).catch(()=>{s.sent=0;save()});
+}
+async function toggleLike(p,btn){
+ const on=!LIKED.has(p.id);on?LIKED.add(p.id):LIKED.delete(p.id);
+ try{localStorage.setItem("slabo-likes",JSON.stringify([...LIKED]))}catch(e){}
+ const t=STATS[p.id]||(STATS[p.id]=[0,0,0]);t[2]=Math.max(0,t[2]+(on?1:-1));
+ btn.outerHTML=likeBtn(p);bindLike(p);SFX.play(on?"ok":"tick");
+ try{const r=await postsApi({op:"like",id:p.id,on});t[2]=r.n;const b=$(".like");if(b){b.outerHTML=likeBtn(p);bindLike(p)}}catch(e){}
+}
+const likeBtn=p=>`<button class="btn like${LIKED.has(p.id)?" on":""}" aria-pressed="${LIKED.has(p.id)}">${LIKED.has(p.id)?"♥":"♡"} いいね ${likesOf(p)||""}</button>`;
+const bindLike=p=>app.querySelectorAll(".like").forEach(b=>b.onclick=()=>toggleLike(p,b));
+const statLine=p=>{const r=rateOf(p),n=nOf(p);return `<div class="stat">${r==null?`正答率 —${n?`（${n}人）`:""}`:`正答率 <b>${r}%</b>（${n}人）`} ・ ♥ ${likesOf(p)}</div>`};
+
+/* ===== お知らせ（メールボックス） ===== */
+let NOTICES=[];
+const readId=()=>{try{return+localStorage.getItem("slabo-read")||0}catch(e){return 0}};
+const unread=()=>NOTICES.filter(n=>n.id>readId()).length;
+const mailBtn=()=>`<button class="ic mail" aria-label="お知らせ${unread()?`（未読${unread()}件）`:""}" title="お知らせ">📮${unread()?`<span class="badge">${unread()}</span>`:""}</button>`;
+async function loadNotices(){
+ try{const d=await postsApi({op:"notices"});NOTICES=(d.notices||[]).filter(n=>!n.lang||n.lang===LANG);document.querySelectorAll(".ic.mail").forEach(b=>{b.outerHTML=mailBtn()});bindMail()}catch(e){}
+}
+const linkify=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>");
+function openMail(){
+ const box=document.createElement("div");box.className="mbox";box.setAttribute("role","dialog");box.setAttribute("aria-label","お知らせ");
+ const last=readId();
+ box.innerHTML=`<div class="mpanel"><div class="mhead"><b>📮 お知らせ</b><button class="ic" id="mclose" aria-label="閉じる">✕</button></div>
+${NOTICES.length?NOTICES.map(n=>`<details class="mitem"${n.id>last?" open":""}><summary>${n.id>last?'<span class="new">NEW</span>':""}${esc(n.title)}<small>${new Date(n.created).toLocaleDateString("ja-JP")}</small></summary><div>${linkify(n.body)}</div></details>`).join(""):'<p class="tag">お知らせはまだありません。</p>'}</div>`;
+ document.body.appendChild(box);lockScroll(true);
+ const close=()=>{box.remove();lockScroll(false);document.querySelectorAll(".ic.mail").forEach(b=>{b.outerHTML=mailBtn()});bindMail()};
+ box.onclick=e=>{if(e.target===box)close()};$("#mclose").onclick=close;$("#mclose").focus();
+ box.onkeydown=e=>{if(e.key==="Escape")close()};
+ if(NOTICES.length)try{localStorage.setItem("slabo-read",String(Math.max(...NOTICES.map(n=>n.id))))}catch(e){}
+}
+const bindMail=()=>document.querySelectorAll(".ic.mail").forEach(b=>b.onclick=()=>{SFX.unlock();openMail()});
+
 async function loadUgc(){
  try{const d=await postsApi({op:"list"});(d.posts||[]).forEach(q=>addUgc(q,true));buildSections();if(app.className==="room"&&!busy){const y=scrollY;shelf();scrollTo(0,y)}}
  catch(e){console.warn("ugc",e)}
@@ -320,12 +393,13 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let busy=false,shelfY=0;
 
 /* ================= 本棚 ================= */
-function spineHTML(p,i,extra){
+function spineHTML(p,i,extra,mode){
  const s=ST[p.id];
+ const r=mode==="rate"?rateOf(p):null,badge=mode==="rate"?(r==null?"":`<span class="sb">${r}%</span>`):mode==="like"&&likesOf(p)?`<span class="sb">♥${likesOf(p)}</span>`:"";
  return `<button class="bk${s&&s.done&&!s.gaveup?" done":""}" data-i="${i}" aria-label="${esc(p.title)}（難易度${LVN[p.lv]}）" style="width:${bw(p)}px;--c:${p.c};--lab:${p.lab};${extra||""}">
 <i class="rb" style="top:6%"></i><i class="rb" style="top:14%"></i><span class="lv lvt" aria-hidden="true">${"<i></i>".repeat(p.lv)}</span>
 <span class="lb"><span style="font-size:${Math.min(12,86/p.title.length)*K}px">${esc(p.title)}</span></span>
-<i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i></button>`;
+<i class="rb" style="top:82%"></i><span class="lv">${"<i></i>".repeat(p.lv)}</span><i class="rb" style="top:91%"></i><i class="rib"></i>${badge}</button>`;
 }
 const HG=`<svg class="hg" width="34" height="62" viewBox="0 0 34 62"><defs><linearGradient id="hw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#3a2210"/></linearGradient><linearGradient id="hgl" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.1)"/><stop offset=".3" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,.05)"/></linearGradient><clipPath id="hgT"><path d="M9.5 7.5h15c0 13.5-6 16.5-7 23.5h-1c-1-7-7-10-7-23.5z"/></clipPath><clipPath id="hgB"><path d="M16.5 31h1c1 7 7 10 7 24h-15c0-14 6-17 7-24z"/></clipPath></defs><rect x="2" y="0" width="30" height="6" rx="1.5" fill="url(#hw)"/><rect x="2" y="56" width="30" height="6" rx="1.5" fill="url(#hw)"/><path d="M5 6h2v50H5zM27 6h2v50h-2z" fill="#6a4424"/><path d="M9 7h16c0 14-6 17-7 24 1 7 7 10 7 24H9c0-14 6-17 7-24-1-7-7-10-7-24z" fill="url(#hgl)" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><line class="sm" x1="17" y1="31" x2="17" y2="45" stroke="#e2c488" stroke-width=".9" stroke-dasharray="1.4 1.2" opacity="0"/><rect class="st" clip-path="url(#hgT)" x="8" y="31" width="18" height="0" fill="#d8b878"/><rect class="sb" clip-path="url(#hgB)" x="8" y="45" width="18" height="10" fill="#d8b878"/></svg>`;
 function shelf(){
@@ -336,15 +410,17 @@ function shelf(){
  const deco=left=>{const k=K;if(left>=70*k){return (n++)%2===0?
  `<div class="stack"><div class="flat" style="width:calc(58px*var(--k));--c:#4a3420"></div><div class="flat" style="width:calc(64px*var(--k));--c:#2a3a4a"></div><div class="flat" style="width:calc(60px*var(--k));--c:#5a2020"></div></div>`:
  `${HG}<i class="bend"></i>`}if(left>=52*k)return `${HG}<i class="bend"></i>`;if(left>=14)return `<i class="bend" style="margin-left:auto"></i>`;return ""};
- const bays=SECTIONS.map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">${secLabel(g)}</span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
-  packRows(g.ids).map(r=>`<div class="bay">${r.ids.map(i=>spineHTML(PUZZLES[i],i)).join("")}${deco(r.left)}</div><div class="board"></div>`).join("")).join("");
+ const bays=viewSections().map(g=>`<div class="sect" id="sec${g.lv}"><span class="plate">${g.lv==="s"?SORTS[SORT]:secLabel(g)}</span><em>${g.ids.filter(isDone).length}/${g.ids.length}</em></div>`+
+  packRows(g.ids).map(r=>`<div class="bay">${r.ids.map(i=>spineHTML(PUZZLES[i],i,"",SORT)).join("")}${deco(r.left)}</div><div class="board"></div>`).join("")).join("");
  const cleared=PUZZLES.filter((_,i)=>isDone(i)).length;
- app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
-<nav class="lvnav" aria-label="難易度で探す">${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?"みんなの投稿":"難易度"+LVN[g.lv]}">${navLabel(g)}</button>`).join("")}</nav>
+ app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;right:0;top:-6px;z-index:5">${mailBtn()}${sndBtn()}</span><small>S-labo</small><b>水平思考クイズ</b><p>気になる一冊を手に取ってみよう　<span style="opacity:.8">解読済み ${cleared}/${PUZZLES.length}</span></p></div>
+<div class="sortbar"><label for="sort">並べ替え</label><select id="sort">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?" selected":""}>${v}</option>`).join("")}</select></div>
+<nav class="lvnav" aria-label="難易度で探す"${SORT!=="lv"?" hidden":""}>${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?"みんなの投稿":"難易度"+LVN[g.lv]}">${navLabel(g)}</button>`).join("")}</nav>
 <div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">S-labo 水平思考文庫</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot"><a href="/post">✒ 問題を投稿する</a><br><a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/terms">利用規約</a> ・ <a href="/privacy">プライバシーポリシー</a> ・ <a href="/tokushoho">特定商取引法に基づく表記</a><br>※ 一部の物語は死などを扱います${SITE.operator?` ・ 運営：${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
- app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();
+ app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();bindMail();
+ $("#sort").onchange=e=>{SORT=e.target.value;try{localStorage.setItem("slabo-sort",SORT)}catch(_){}shelf()};
 }
 
 /* ================= 3Dの本 ================= */
@@ -599,9 +675,9 @@ function game(i){
  const p=PUZZLES[i],s=ST[p.id]||(ST[p.id]=fresh());
  app.className="page";
  app.innerHTML=`<header class="gh"><button class="ic" id="back" aria-label="本を閉じて本棚に戻る">←</button><div class="t"><small>${esc(p.cat)}</small><b>${esc(p.title)}</b></div><span class="cnt" aria-label="質問数">💬 ${s.log.length}</span>${sndBtn()}<button class="ic" id="gear" aria-label="設定">⚙</button></header>
-<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}<button class="btn" id="shr">🔗 この問題を共有</button>${p.ugc?`<button class="btn" id="rep">🚩 通報する</button>`:""}</div><div id="repbox"></div><div class="msg" id="setmsg" role="status"></div></div>
+<div id="set" class="card"><div class="row"><button class="btn" id="rs">最初からやり直す</button>${s.done?"":`<button class="btn" id="give">降参して真相を見る</button>`}${likeBtn(p)}<button class="btn" id="shr">🔗 この問題を共有</button>${p.ugc?`<button class="btn" id="rep">🚩 通報する</button>`:""}</div><div id="repbox"></div><div class="msg" id="setmsg" role="status"></div></div>
 <div class="sec"><span>？ 状況</span><i aria-label="難易度${LVN[p.lv]}">${STARS(p.lv)}</i></div>
-<div class="card story">${esc(p.story)}${p.ugc?`<small class="by">作：${esc(p.pen||"名無しの作者")}</small>`:""}</div>
+<div class="card story">${esc(p.story)}${p.ugc?`<small class="by">作：${esc(p.pen||"名無しの作者")}</small>`:""}</div>${statLine(p)}
 <div class="card"><b>質問ログ</b><div id="log">${s.log.length?s.log.map(l=>`<div class="log"><span class="ans ${l.a}">${LBL[l.a]}</span><span>${esc(l.q)}${l.note?`<small>${esc(l.note)}</small>`:""}</span></div>`).join(""):'<div class="tag">「はい」「いいえ」で答えられる質問をしてみよう</div>'}</div>${s.hints.map((h,k)=>`<div class="hint">💡 ヒント${k+1}：${esc(h)}</div>`).join("")}</div>
 <div id="play">${s.done?result(p,s):`<label class="tag" for="q">質問</label><textarea id="q" maxlength="120" placeholder="例：男は一人で食事をしていた？"></textarea>
 <div class="row"><button class="btn pri" id="ask">質問する</button><button class="btn" id="hint">💡 ヒント</button><button class="btn" id="open">🎯 解答</button></div>
@@ -613,9 +689,9 @@ function game(i){
  $("#rs").onclick=()=>{ST[p.id]=fresh();save();game(i)};
  $("#shr").onclick=()=>shareP(p,$("#setmsg"));
  if(p.ugc)$("#rep").onclick=()=>reportForm(p,$("#repbox"));
- bindSnd();
+ bindSnd();bindLike(p);
   fillAds(app);
- if(s.done){$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);const sb=$("#shr2");if(sb)sb.onclick=()=>shareP(p,$("#shrmsg"),s);return}
+ if(s.done){sendResult(p,s);$("#again").onclick=()=>{ST[p.id]=fresh();save();game(i)};$("#home").onclick=()=>closeBook(i);const sb=$("#shr2");if(sb)sb.onclick=()=>shareP(p,$("#shrmsg"),s);return}
  $("#give").onclick=()=>{s.done=true;s.gaveup=true;s.score=0;save();game(i)};
  const msg=t=>{$("#msg").textContent=t},lock=v=>{app.querySelectorAll("#play .btn").forEach(b=>b.disabled=v);if(!v)showQuota()};
  loadQuota(p.id);
@@ -663,12 +739,13 @@ function game(i){
 function result(p,s){
  if(s.gaveup)return `<div class="card res"><div class="big">📖</div><h2>真相</h2><p class="tag">質問 ${s.log.length}回 ／ ヒント ${s.hints.length}回</p></div>
 <div class="card">${esc(p.truth)}</div>
+<div class="row">${likeBtn(p)}<button class="btn" id="shr2">🔗 友だちに出題する</button></div><div class="msg" id="shrmsg" role="status"></div>
 <div class="row"><button class="btn pri" id="again">もう一度挑戦</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
  const rank=s.score>=80?"名探偵 🏆":s.score>=60?"推理上手 🎖️":s.score>=40?"見習い探偵 🔎":"粘り勝ち 💪";
  return `<div class="card res"><div class="big">🎉 正解！</div><h2>${rank}</h2><p>スコア <b>${s.score}</b> 点<br><span class="tag">質問 ${s.log.length}回 ／ 誤答 ${s.wrong}回 ／ ヒント ${s.hints.length}回</span></p>${s.comment?`<p class="tag">${esc(s.comment)}</p>`:""}</div>
 <div class="card"><span class="tag">真相</span><br>${esc(p.truth)}</div>
 ${tipHTML("楽しんでもらえたら、応援していただけると次の物語づくりの励みになります。")}${adHTML("adSlotResult")}
-<div class="row"><button class="btn" id="shr2">🔗 友だちに出題する</button></div><div class="msg" id="shrmsg" role="status"></div>
+<div class="row">${likeBtn(p)}<button class="btn" id="shr2">🔗 友だちに出題する</button></div><p class="tag" style="text-align:center">良い問題だと思ったら「いいね」をどうぞ。評価が高い順の並べ替えに使われます。</p><div class="msg" id="shrmsg" role="status"></div>
 <div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn pri" id="home">本棚へ戻る</button></div>`;
 }
 /* ================= 共有・通報 ================= */
@@ -771,7 +848,7 @@ async function openShared(){
  else{game(i);scrollTo(0,0)}
 }
 history.replaceState&&/^\/q\//.test(location.pathname)&&history.replaceState(null,"","/");
-shelf();gate();loadUgc();
+shelf();gate();loadUgc();loadStats();loadNotices();
 </script>
 </body>
 </html>

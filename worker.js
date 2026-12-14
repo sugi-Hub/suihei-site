@@ -7,7 +7,8 @@
 import { PUZZLES } from "./puzzles.js";
 import { openQuestion, OPEN_Q_MSG } from "./qcheck.js";
 import { Posts, handlePosts, getUgcPuzzle, sharePage } from "./posts.js";
-export { Posts };  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
+export { Posts };
+const OFFICIAL_IDS = new Set(PUZZLES.map((p) => p.id));  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
 
 
 
@@ -36,10 +37,10 @@ const LBL = { y: "はい", n: "いいえ", x: "関係ない" };
 const MAX_Q = 120, MAX_A = 300, MAX_LOG = 80, MAX_HINTS = 6;
 const hits = new Map(); // 1分あたりの回数（サーバーの実行単位ごとの簡易カウント）
 
-const json = (obj, status = 200) =>
+const json = (obj, status = 200, extra = {}) =>
   new Response(JSON.stringify(obj), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
   });
 
 const str = (v, max) => String(v ?? "").replace(/[〈〉《》]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -335,7 +336,7 @@ export default {
       const ip = request.headers.get("CF-Connecting-IP") || "local";
       if (rateLimited("posts:" + ip, 40)) return json({ error: "rate_limited" }, 429);
       if (Number(request.headers.get("content-length") || 0) > 64000) return json({ error: "bad_request" }, 413);
-      return handlePosts(request, env, { json, review: (prompt) => reviewCall(env, prompt) });
+      return handlePosts(request, env, { json, review: (prompt) => reviewCall(env, prompt), official: OFFICIAL_IDS });
     }
     // 共有ページ：/q/問題ID
     const sq = url.pathname.match(/^\/q\/([a-z0-9_-]{1,40})\/?$/);

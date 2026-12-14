@@ -112,6 +112,11 @@ export class Posts {
     this.sql.exec(`CREATE INDEX IF NOT EXISTS posts_status ON posts(status)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS reports(pid TEXT, cid TEXT, kind TEXT, text TEXT, created INTEGER, PRIMARY KEY(pid, cid))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS members(cid TEXT PRIMARY KEY, until TEXT, note TEXT, created INTEGER)`);
+    // 正答率・いいね（1人1問につき最初の結果だけ数える）
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS results(pid TEXT, cid TEXT, r INTEGER, created INTEGER, PRIMARY KEY(pid, cid))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS likes(pid TEXT, cid TEXT, created INTEGER, PRIMARY KEY(pid, cid))`);
+    // お知らせ
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, lang TEXT, created INTEGER)`);
   }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   one(q, ...a) { return this.rows(q, ...a)[0] || null; }
@@ -174,6 +179,31 @@ export class Posts {
         if (n >= a.hide) this.sql.exec(`UPDATE posts SET status='hidden', reason=? WHERE id=?`, "通報が多いため、運営が確認しています。", a.id);
         return { ok: true };
       }
+      /* ----- 正答率・いいね ----- */
+      case "stats": {
+        const m = {};
+        for (const r of this.rows(`SELECT pid, SUM(r) AS ok, COUNT(*) AS n FROM results GROUP BY pid`)) m[r.pid] = [r.ok, r.n, 0];
+        for (const r of this.rows(`SELECT pid, COUNT(*) AS n FROM likes GROUP BY pid`)) (m[r.pid] ||= [0, 0, 0])[2] = r.n;
+        return { stats: m };
+      }
+      case "result":
+        this.sql.exec(`INSERT OR IGNORE INTO results(pid, cid, r, created) VALUES(?,?,?,?)`, a.id, a.cid, a.r ? 1 : 0, now);
+        return { ok: true };
+      case "like":
+        if (a.on) this.sql.exec(`INSERT OR IGNORE INTO likes(pid, cid, created) VALUES(?,?,?)`, a.id, a.cid, now);
+        else this.sql.exec(`DELETE FROM likes WHERE pid=? AND cid=?`, a.id, a.cid);
+        return { ok: true, n: this.one(`SELECT COUNT(*) AS n FROM likes WHERE pid=?`, a.id).n };
+      case "mylikes":
+        return { likes: this.rows(`SELECT pid FROM likes WHERE cid=?`, a.cid).map((r) => r.pid) };
+      /* ----- お知らせ ----- */
+      case "notices":
+        return { notices: this.rows(`SELECT id, title, body, lang, created FROM notices ORDER BY id DESC LIMIT 30`) };
+      case "notice_add":
+        this.sql.exec(`INSERT INTO notices(title, body, lang, created) VALUES(?,?,?,?)`, clip(a.title, 80), String(a.body || "").slice(0, 3000), a.lang || "", now);
+        return { ok: true };
+      case "notice_delete":
+        this.sql.exec(`DELETE FROM notices WHERE id=?`, a.nid);
+        return { ok: true };
       /* ----- 運営用 ----- */
       case "admin_list": {
         const st = ["pending", "approved", "hidden", "rejected", "removed"].includes(a.status) ? a.status : "pending";
@@ -241,7 +271,16 @@ function adminOk(env, token) {
 }
 
 /* POST /api/posts { op, ... }  ※ json・review は worker.js から受け取る */
-export async function handlePosts(request, env, { json, review }) {
+const STATS_CACHE = new Map(); // 同じサーバー内で60秒だけ使い回す
+async function cachedCall(env, op) {
+  const hit = STATS_CACHE.get(op);
+  if (hit && Date.now() - hit.t < 60000) return hit.v;
+  const v = await postsCall(env, { op });
+  STATS_CACHE.set(op, { t: Date.now(), v });
+  return v;
+}
+
+export async function handlePosts(request, env, { json, review, ...opts }) {
   if (!env.POSTS) return json({ error: "not_configured" }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
@@ -249,6 +288,13 @@ export async function handlePosts(request, env, { json, review }) {
   const cid = request.headers.get("X-Client-Id");
   const today = jstDate();
 
+  if (op === "notice_add" || op === "notice_delete") {
+    if (!adminOk(env, request.headers.get("X-Admin-Token"))) return json({ error: "forbidden" }, 403);
+    const lang = ["ja", "en", "zh"].includes(body.lang) ? body.lang : "";
+    if (op === "notice_add" && !clip(body.title, 80)) return json({ error: "bad_request" }, 400);
+    STATS_CACHE.delete("notices");
+    return json(await postsCall(env, { op, title: body.title, body: body.body, lang, nid: Math.round(Number(body.id)) || 0 }));
+  }
   if (op && op.startsWith("admin_") || op && op.startsWith("member_")) {
     if (!adminOk(env, request.headers.get("X-Admin-Token"))) return json({ error: "forbidden" }, 403);
     const a = { op, id: okId(body.id) ? body.id : "", status: body.status, reason: body.reason, lv: Number(body.lv) || 0,
@@ -259,6 +305,7 @@ export async function handlePosts(request, env, { json, review }) {
   }
 
   if (op === "list") return json(await postsCall(env, { op: "list" }));
+  if (op === "stats" || op === "notices") return json(await cachedCall(env, op), 200, { "cache-control": "public, max-age=60" });
   if (!okCid(cid)) return json({ error: "bad_request" }, 400);
   if (op === "get") {
     if (!okId(body.id)) return json({ error: "not_found" }, 404);
@@ -266,6 +313,14 @@ export async function handlePosts(request, env, { json, review }) {
     return json(r, r.error ? 404 : 200);
   }
   if (op === "me") return json(await postsCall(env, { op: "me", cid, today }));
+  if (op === "result" || op === "like") {
+    const id = String(body.id || "");
+    if (!(okId(id) || (opts && opts.official && opts.official.has(id)))) return json({ error: "not_found" }, 404);
+    STATS_CACHE.delete("stats");
+    if (op === "result") return json(await postsCall(env, { op, id, cid, r: !!body.ok }));
+    return json(await postsCall(env, { op, id, cid, on: !!body.on }));
+  }
+  if (op === "mylikes") return json(await postsCall(env, { op, cid }));
   if (op === "delete") {
     if (!okId(body.id)) return json({ error: "not_found" }, 404);
     const r = await postsCall(env, { op: "delete", id: body.id, cid });

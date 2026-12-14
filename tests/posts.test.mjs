@@ -88,3 +88,23 @@ globalThis.fetch = async () => new Response("err", { status: 500 });
 await call({ op: "member_set", cid: "author-cid-9", until: "2020-01-01" }, { admin: A });
 [st, r] = await call({ op: "me" }, { cid: "author-cid-9" }); assert.equal(r.member, false);
 console.log("posts tests: all passed");
+
+// ===== 正答率・いいね・お知らせ =====
+{
+  let [st, r] = await call({ op: "result", id: "umigame", ok: true }, { cid: "pl-aaaaaaaa" });
+  assert.equal(r.ok, true);
+  await call({ op: "result", id: "umigame", ok: false }, { cid: "pl-aaaaaaaa" }); // 2回目は数えない
+  await call({ op: "result", id: "umigame", ok: false }, { cid: "pl-bbbbbbbb" });
+  [st] = await call({ op: "result", id: "nonexistent", ok: true }, { cid: "pl-aaaaaaaa" }); assert.equal(st, 404);
+  [st, r] = await call({ op: "like", id: "umigame", on: true }, { cid: "pl-aaaaaaaa" }); assert.equal(r.n, 1);
+  await call({ op: "like", id: "umigame", on: true }, { cid: "pl-aaaaaaaa" });
+  [st, r] = await call({ op: "like", id: "umigame", on: true }, { cid: "pl-bbbbbbbb" }); assert.equal(r.n, 2);
+  [st, r] = await call({ op: "like", id: "umigame", on: false }, { cid: "pl-bbbbbbbb" }); assert.equal(r.n, 1);
+  [st, r] = await call({ op: "stats" }); assert.deepEqual(r.stats.umigame, [1, 2, 1]);
+  [st, r] = await call({ op: "mylikes" }, { cid: "pl-aaaaaaaa" }); assert.deepEqual(r.likes, ["umigame"]);
+  [st] = await call({ op: "notice_add", title: "更新のお知らせ", body: "本文" }); assert.equal(st, 403);
+  [st, r] = await call({ op: "notice_add", title: "更新のお知らせ", body: "50問追加しました", lang: "ja" }, { admin: A }); assert.equal(r.ok, true);
+  [st, r] = await call({ op: "notices" }); assert.equal(r.notices[0].title, "更新のお知らせ");
+  await call({ op: "notice_delete", id: r.notices[0].id }, { admin: A });
+  console.log("stats/notice tests: all passed");
+}
