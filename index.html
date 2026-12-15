@@ -474,6 +474,8 @@ const KEY="slabo-suihei-v2";
 let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ST={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const fresh=()=>({log:[],hints:[],wrong:0,done:false,gaveup:false,score:0});
+// 降参して真相を見た問題は、もう一度開いたときは真相を閉じた状態から始める（正答率の記録済みの印だけ残す）
+const reopen=p=>{const t=ST[p.id];if(t&&t.gaveup){ST[p.id]=Object.assign(fresh(),t.sent?{sent:1}:{});save()}};
 
 const $=(s,r=document)=>r.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -695,6 +697,7 @@ function bindSnd(){app.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{const 
 async function openBook(i){
  if(busy)return;busy=true;lockScroll(true);
  const p=PUZZLES[i],el=$(`.bay .bk[data-i="${i}"]`),g=geo(p);
+ reopen(p);
  shelfY=scrollY;
  const B=buildBook(p,g),tl=timeline(g,el.getBoundingClientRect());
  pose(B,tl,0);
@@ -938,7 +941,7 @@ async function openShared(){
  if(app.className==="room")shelf();
  const el=$(`.bay .bk[data-i="${i}"]`);
  if(el){el.scrollIntoView({block:"center"});await new Promise(r=>setTimeout(r,250));openBook(i)}
- else{game(i);scrollTo(0,0)}
+ else{reopen(PUZZLES[i]);game(i);scrollTo(0,0)}
 }
 history.replaceState&&/^\/q\//.test(location.pathname)&&history.replaceState(null,"","/");
 shelf();gate();loadUgc();loadStats();loadNotices();
