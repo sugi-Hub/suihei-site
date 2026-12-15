@@ -70,6 +70,9 @@ textarea{min-height:5.5em;resize:vertical}
 <div id="app" hidden>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
+<h2>お問い合わせ</h2>
+<p class="hint">/contact のフォームから届いたものです。返信はメールアドレスあてに、ご自分のメールから送ってください。</p>
+<ul class="mine" id="contacts"></ul>
 <h2>お知らせ（メールボックス）</h2>
 <p class="hint">本棚の 📮 に届きます。未読があると赤い数字が付きます。言語を選ぶと、その言語で遊んでいる人にだけ表示します。</p>
 <input type="text" id="ntitle" maxlength="80" placeholder="題名（例：新しい問題を50問追加しました）">
@@ -109,7 +112,7 @@ ${p.reason?`<p class="hint">投稿者へのメッセージ：${esc(p.reason)}</p
 <div class="row"><select class="lv">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===x.lv?"selected":""}>★${n}</option>`).join("")}</select>
 <input type="text" class="reason" placeholder="投稿者へのメッセージ（却下・非公開の理由など）" style="flex:1;min-width:200px"></div>
 <div class="row">${p.status!=="approved"?`<button class="btn pri" data-a="approved">承認して公開</button>`:""}${p.status==="pending"?`<button class="btn" data-a="rejected">掲載見送り</button>`:""}${p.status!=="removed"&&p.status!=="pending"&&p.status!=="rejected"?`<button class="btn" data-a="removed">非公開にする</button>`:""}<a class="btn" href="/q/${p.id}" target="_blank">開く</a><button class="btn" data-a="delete">完全に削除</button></div></div>`}).join(""):"<p class='hint'>ありません。</p>";
- members();notices();
+ members();notices();contacts();
 }
 async function members(){
  try{const d=await api({op:"member_list"});$("#members").innerHTML=d.members.map(m=>`<li>${esc(m.cid)} <span class="sub">期限：${m.until||"なし"} ／ ${esc(m.note||"")}</span> <button class="btn" data-m="${esc(m.cid)}">解除</button></li>`).join("")||"<li class='hint'>まだいません。</li>"}catch(e){}
@@ -129,6 +132,9 @@ async function notices(){
 }
 $("#nsend").onclick=async()=>{const b=$("#nsend");b.disabled=true;try{await api({op:"notice_add",title:$("#ntitle").value,body:$("#nbody").value,lang:$("#nlang").value});$("#ntitle").value="";$("#nbody").value="";b.textContent="送りました（反映まで最大1分）";setTimeout(()=>{b.textContent="お知らせを送る";notices()},1500)}catch(e){b.textContent="送れませんでした："+e.code}finally{b.disabled=false}};
 $("#notices").onclick=async e=>{const b=e.target.closest("[data-n]");if(!b)return;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="本当に削除";return}await api({op:"notice_delete",id:+b.dataset.n});setTimeout(notices,800)};
+const CK={question:"ご質問",puzzle:"問題・AIの答え",bug:"不具合",ad:"広告・掲載",other:"その他"};
+async function contacts(){try{const d=await api({op:"contact_list"});$("#contacts").innerHTML=(d.contacts||[]).map(c=>`<li><b>${CK[c.kind]||c.kind}</b> <span class="sub">${new Date(c.created).toLocaleString("ja-JP")} ／ ${esc(c.name||"名前なし")} ／ ${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:"メールなし"}</span><div class="hint" style="white-space:pre-wrap">${esc(c.body)}</div><button class="btn" data-c="${c.id}">削除</button></li>`).join("")||"<li class='hint'>まだありません。</li>"}catch(e){}}
+$("#contacts").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b)return;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="本当に削除";return}await api({op:"contact_delete",id:+b.dataset.c});contacts()};
 $("#go").onclick=()=>{TOK=$("#tok").value.trim();try{sessionStorage.setItem("slabo-admin",TOK)}catch(e){}show()};
 if(TOK)show();
 </script>

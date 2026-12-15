@@ -18,6 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://slabo-bunko.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
 <link rel="preload" as="image" href="/gate.webp?v=2" type="image/webp">
 <style>
@@ -151,6 +152,8 @@ textarea{width:100%;min-height:68px;resize:vertical;background:var(--paper);bord
 .mbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:calc(40px + env(safe-area-inset-top,0px)) 12px 20px;overflow-y:auto}
 .lvnav[hidden]{display:none}
 .langsel{background:rgba(0,0,0,.4);color:#f0dfb4;border:1px solid rgba(216,184,102,.5);border-radius:999px;padding:2px 6px;font:12px sans-serif;vertical-align:middle;margin-right:4px;max-width:96px}
+.seo{max-width:560px;margin:0 auto;padding:40px 20px;color:#f0dfb4;line-height:1.9}.seo h1{font-size:1.4rem}.seo a{color:#f0d890}
+.gnav{position:absolute;left:0;right:0;bottom:calc(1.2svh + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:14px;font-size:.72rem;z-index:3}.gnav a{color:#d8c79e;text-decoration:none;opacity:.8}.gnav a:hover{opacity:1;text-decoration:underline}
 .glang{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:3}
 html[lang=en] .lb span{letter-spacing:.02em;font-family:Georgia,"Times New Roman",serif}
 .mpanel{width:min(520px,100%);background:#f3e6c4;color:#2a1f12;border:1px solid #b49a62;border-radius:10px;padding:10px 16px 16px;box-shadow:0 10px 40px #000}
@@ -200,7 +203,7 @@ html[lang=en] .lb span{letter-spacing:.02em;font-family:Georgia,"Times New Roman
 <meta name="google-adsense-account" content="ca-pub-3311787774884739">
 </head>
 <body>
-<main id="app" class="room"></main>
+<main id="app" class="room"><div class="seo"><h1>S-labo水平思考クイズ</h1><p>古い書斎の本棚から一冊を選び、AIに「はい・いいえ」で答えられる質問をしながら物語の真相を推理する、水平思考クイズ（ウミガメのスープ）のサイトです。全150問、難易度★1〜★5。登録不要・無料で遊べます。</p><p><a href="/puzzles">問題一覧</a> ・ <a href="/howto">遊び方</a> ・ <a href="/about">このサイトについて</a> ・ <a href="/news">更新情報</a> ・ <a href="/contact">お問い合わせ</a> ・ <a href="/privacy">プライバシーポリシー</a></p></div></main>
 <script type="module">
 import {PUZZLES,ICON} from "./puzzles.js";
 import {openQuestion,OPEN_Q} from "./qcheck.js";
@@ -502,7 +505,7 @@ function shelf(){
  app.innerHTML=`<div class="rh" style="position:relative"><span style="position:absolute;left:0;top:-4px;z-index:5">${langSel("lang2")}</span><span style="position:absolute;right:0;top:-6px;z-index:5">${mailBtn()}${sndBtn()}</span><small>S-labo</small><b>${tr("title")}</b><p>${tr("pick")}　<span style="opacity:.8">${tr("solved")} ${cleared}/${PUZZLES.filter(p=>!p.hidden&&(!p.ugc||p.listed)).length}</span></p></div>
 <div class="sortbar"><label for="sort">${tr("sortLabel")}</label><select id="sort">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?" selected":""}>${v}</option>`).join("")}</select></div>
 <nav class="lvnav" aria-label="${tr("navAria")}"${SORT!=="lv"?" hidden":""}>${SECTIONS.map(g=>`<button data-lv="${g.lv}" aria-label="${g.lv==="u"?tr("ugc"):tr("lvaria",LVN[g.lv])}">${navLabel(g)}</button>`).join("")}</nav>
-<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">${tr("library")}</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot">${LANG==="ja"?`<a href="/post">${tr("post")}</a><br>`:""}<a href="/howto">${tr("howto")}</a> ・ <a href="/about">${tr("about")}</a> ・ <a href="/terms">${tr("terms")}</a> ・ <a href="/privacy">${tr("privacy")}</a> ・ <a href="/tokushoho">${tr("tokushoho")}</a><br>${tr("death")}${SITE.operator?` ・ ${tr("op")}${esc(SITE.operator)}`:""}</p>`;
+<div class="inst" id="inst"></div><div class="case"><div class="crown"><span class="plate">${tr("library")}</span></div>${bays}<div class="plinth"></div></div>${tipHTML("")}${adHTML("adSlotShelf")}<p class="foot">${LANG==="ja"?`<a href="/post">${tr("post")}</a><br><a href="/puzzles">問題一覧</a> ・ <a href="/news">更新情報</a> ・ <a href="/contact">お問い合わせ</a><br>`:""}<a href="/howto">${tr("howto")}</a> ・ <a href="/about">${tr("about")}</a> ・ <a href="/terms">${tr("terms")}</a> ・ <a href="/privacy">${tr("privacy")}</a> ・ <a href="/tokushoho">${tr("tokushoho")}</a><br>${tr("death")}${SITE.operator?` ・ ${tr("op")}${esc(SITE.operator)}`:""}</p>`;
  showInstall();fillAds(app);
  app.querySelectorAll(".lvnav button").forEach(b=>b.onclick=()=>{const t=$("#sec"+b.dataset.lv);t&&t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
  app.querySelectorAll(".bay .bk").forEach(b=>b.onclick=()=>{SFX.unlock();openBook(+b.dataset.i)});bindToys();bindSnd();bindMail();bindLang("lang2");
@@ -895,6 +898,7 @@ function gate(){
  g.innerHTML=`<div class="gscene">${MANSION}</div><div class="gflash"></div>
 <div class="gtop"><small>S-labo</small><b>${tr("title")}</b><p>${tr("gateSub")}</p></div>
 <div class="glang">${langSel("lang1")}</div>
+<nav class="gnav" aria-label="サイト内リンク"><a href="/puzzles">${LANG==="ja"?"問題一覧":"Puzzles"}</a><a href="/howto">${tr("howto")}</a><a href="/about">${tr("about")}</a><a href="/contact">${LANG==="ja"?"お問い合わせ":"Contact"}</a></nav>
 <div class="gbot"><button class="gstart" id="gstart">START<small>${tr("gateOpen")}</small></button></div>`;
  document.body.appendChild(g);lockScroll(true);
  bindLang("lang1");
@@ -904,6 +908,7 @@ function gate(){
   const sc=g.querySelector(".gscene"),fl=g.querySelector(".gflash"),q=c=>g.querySelector(c);
   const fin=()=>{g.remove();lockScroll(false);const b=$(".lvnav button");b&&b.focus({preventScroll:true});openShared()};
   q(".gbot").animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});
+  q(".gnav").animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});
   q(".gtop").animate([{opacity:1},{opacity:0}],{duration:600,fill:"forwards"});
   if(reduce){await fade(g,1,0,400);return fin()}
   SFX.play("creak");SFX.play("creak",.45);SFX.play("whoosh",.25,1.1,250,900);

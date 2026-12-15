@@ -7,6 +7,7 @@
 import { PUZZLES } from "./puzzles.js";
 import { openQuestion, OPEN_Q } from "./qcheck.js";
 import { Posts, handlePosts, getUgcPuzzle, sharePage } from "./posts.js";
+import { puzzleList, puzzlePage, sitemap } from "./pages.js";
 export { Posts };
 const OFFICIAL_IDS = new Set(PUZZLES.map((p) => p.id));  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
 
@@ -346,6 +347,11 @@ export default {
       if (Number(request.headers.get("content-length") || 0) > 64000) return json({ error: "bad_request" }, 413);
       return handlePosts(request, env, { json, review: (prompt) => reviewCall(env, prompt), official: OFFICIAL_IDS });
     }
+    // 問題一覧・問題ごとのページ・サイトマップ（サーバーで組み立てる。検索や審査でも読める）
+    if (request.method === "GET" && (url.pathname === "/puzzles" || url.pathname === "/puzzles/")) return puzzleList(PUZZLES, url.origin);
+    const pp = url.pathname.match(/^\/puzzles\/([a-z0-9_-]{1,40})\/?$/);
+    if (pp && request.method === "GET") { const r = puzzlePage(PUZZLES, pp[1], url.origin); if (r) return r; }
+    if (url.pathname === "/sitemap.xml") return sitemap(PUZZLES, url.origin);
     // 共有ページ：/q/問題ID
     const sq = url.pathname.match(/^\/q\/([a-z0-9_-]{1,40})\/?$/);
     if (sq && request.method === "GET") return sharePage(request, env, sq[1], PUZZLES);

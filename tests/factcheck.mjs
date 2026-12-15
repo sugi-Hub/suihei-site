@@ -3,7 +3,7 @@
 // 2) AIに「状況・真相・要点・確定事項」の食い違いや、真相を当てられない不備がないかを見てもらう
 import fs from "node:fs";
 const src = fs.readFileSync(new URL("../worker.js", import.meta.url), "utf8");
-fs.writeFileSync(new URL("./_worker_test.mjs", import.meta.url), src.replace(/from "\.\/(puzzles|qcheck|posts)\.js"/g, 'from "../$1.js"') + "\nexport { prompts, SYSTEM };\n");
+fs.writeFileSync(new URL("./_worker_test.mjs", import.meta.url), src.replace(/from "\.\/(puzzles|qcheck|posts|pages)\.js"/g, 'from "../$1.js"') + "\nexport { prompts, SYSTEM };\n");
 const { prompts, SYSTEM } = await import("./_worker_test.mjs");
 const { PUZZLES } = await import("../puzzles.js");
 const KEY = process.env.OPENAI_API_KEY, MODEL = process.env.MODEL || "gpt-5.4-mini";

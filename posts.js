@@ -116,6 +116,7 @@ export class Posts {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS results(pid TEXT, cid TEXT, r INTEGER, created INTEGER, PRIMARY KEY(pid, cid))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS likes(pid TEXT, cid TEXT, created INTEGER, PRIMARY KEY(pid, cid))`);
     // お知らせ
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS contacts(id INTEGER PRIMARY KEY AUTOINCREMENT, cid TEXT, name TEXT, email TEXT, kind TEXT, body TEXT, created INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, lang TEXT, created INTEGER)`);
   }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
@@ -195,6 +196,18 @@ export class Posts {
         return { ok: true, n: this.one(`SELECT COUNT(*) AS n FROM likes WHERE pid=?`, a.id).n };
       case "mylikes":
         return { likes: this.rows(`SELECT pid FROM likes WHERE cid=?`, a.cid).map((r) => r.pid) };
+      /* ----- お問い合わせ ----- */
+      case "contact": {
+        const n = this.one(`SELECT COUNT(*) AS n FROM contacts WHERE cid=? AND created>=?`, a.cid, now - 86400e3).n;
+        if (n >= 5) return { error: "contact_limit" };
+        this.sql.exec(`INSERT INTO contacts(cid, name, email, kind, body, created) VALUES(?,?,?,?,?,?)`, a.cid, a.name, a.email, a.kind, a.body, now);
+        return { ok: true };
+      }
+      case "contact_list":
+        return { contacts: this.rows(`SELECT id, name, email, kind, body, created FROM contacts ORDER BY id DESC LIMIT 100`) };
+      case "contact_delete":
+        this.sql.exec(`DELETE FROM contacts WHERE id=?`, a.nid);
+        return { ok: true };
       /* ----- お知らせ ----- */
       case "notices":
         return { notices: this.rows(`SELECT id, title, body, lang, created FROM notices ORDER BY id DESC LIMIT 30`) };
@@ -288,6 +301,20 @@ export async function handlePosts(request, env, { json, review, ...opts }) {
   const cid = request.headers.get("X-Client-Id");
   const today = jstDate();
 
+  if (op === "contact_list" || op === "contact_delete") {
+    if (!adminOk(env, request.headers.get("X-Admin-Token"))) return json({ error: "forbidden" }, 403);
+    return json(await postsCall(env, { op, nid: Math.round(Number(body.id)) || 0 }));
+  }
+  if (op === "contact") {
+    if (!okCid(cid)) return json({ error: "bad_request" }, 400);
+    const text = String(body.body || "").replace(/\u0000/g, "").trim().slice(0, 2000);
+    const email = clip(body.email, 120);
+    if (text.length < 5) return json({ error: "invalid", message: "お問い合わせの内容を5文字以上で書いてください。" }, 400);
+    if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) return json({ error: "invalid", message: "メールアドレスの形が正しくありません。" }, 400);
+    const kinds = ["question", "bug", "puzzle", "ad", "other"];
+    const r = await postsCall(env, { op, cid, name: clip(body.name, 40), email, kind: kinds.includes(body.kind) ? body.kind : "other", body: text });
+    return json(r, r.error ? 429 : 200);
+  }
   if (op === "notice_add" || op === "notice_delete") {
     if (!adminOk(env, request.headers.get("X-Admin-Token"))) return json({ error: "forbidden" }, 403);
     const lang = ["ja", "en", "zh"].includes(body.lang) ? body.lang : "";

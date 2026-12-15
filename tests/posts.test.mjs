@@ -108,3 +108,16 @@ console.log("posts tests: all passed");
   await call({ op: "notice_delete", id: r.notices[0].id }, { admin: A });
   console.log("stats/notice tests: all passed");
 }
+
+// ===== お問い合わせ =====
+{
+  let [st, r] = await call({ op: "contact", body: "短い" }); assert.equal(st, 400);
+  [st, r] = await call({ op: "contact", body: "問題の答えが変だと思います。", email: "bad" }); assert.equal(st, 400);
+  [st, r] = await call({ op: "contact", name: "太郎", email: "a@example.com", kind: "puzzle", body: "問題の答えが変だと思います。" }); assert.equal(r.ok, true);
+  [st] = await call({ op: "contact_list" }); assert.equal(st, 403);
+  [st, r] = await call({ op: "contact_list" }, { admin: A }); assert.equal(r.contacts[0].name, "太郎");
+  for (let k = 0; k < 4; k++) await call({ op: "contact", body: "テストのお問い合わせです" });
+  [st, r] = await call({ op: "contact", body: "テストのお問い合わせです" }); assert.equal(st, 429);
+  await call({ op: "contact_delete", id: 1 }, { admin: A });
+  console.log("contact tests: all passed");
+}
