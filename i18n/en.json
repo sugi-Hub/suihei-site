@@ -112,12 +112,12 @@
  "kinyobi": {
   "title": "The Friday Visitor",
   "cat": "Traveler's Records",
-  "story": "A traveler came to town on Friday. He stayed in town for three days, and then left town again on Friday. How could that be?",
-  "truth": "“Friday” was the name of the horse the traveler was riding. He rode into town on Friday, stayed for three days, and then rode out of town on Friday again. The actual day of the week does not matter.",
+  "story": "A cowboy crossing the wilderness rode into town on Friday. He stayed in town for three days, then left town on Friday again. When someone asked, \"Haven't you mixed up the days?\" the cowboy just laughed. Why?",
+  "truth": "The cowboy really did arrive on a Friday. He stayed three days, so he left on Monday. The second \"Friday\" wasn't a day of the week: it was the name of his horse. He left town on Monday, riding on Friday, so nothing was wrong with the days.",
   "hints": [
-   "Are you assuming the word “Friday” means the day of the week?",
-   "The traveler did not come on foot.",
-   "The traveler had a companion, and it had a name."
+   "The two \"Fridays\" don't have to mean the same thing.",
+   "Think about how he left town, not just when.",
+   "The cowboy had a companion on his travels, and it had a name."
   ]
  },
  "geka": {
