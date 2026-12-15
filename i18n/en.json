@@ -79,7 +79,7 @@
  "hasan": {
   "title": "The Bankrupt Man",
   "cat": "Mysteries of Play",
-  "story": "A man moved his car piece and stopped in front of a hotel. At that very moment, he realized that he had gone bankrupt. Why?",
+  "story": "A man pushed his car along and stopped in front of a hotel. At that very moment, he realized that he had gone bankrupt. Why?",
   "truth": "The man was playing a real-estate board game with his family and friends. His piece was shaped like a car, and he moved it by hand across the board by the number shown on the die. The square he landed on had another player's hotel built on it, and he couldn't pay the high rent, so he went bankrupt in the game.",
   "hints": [
    "Both the car and the hotel are small enough to fit in the palm of your hand.",
@@ -187,14 +187,14 @@
   ]
  },
  "gyakusou": {
-  "title": "逆走した運転手",
+  "title": "Wrong Way Driver",
   "cat": "City Mysteries",
-  "story": "トラック運転手の男が、一方通行の道を決められた向きとは逆に進んでいった。すぐそばに立っていた警察官はそれをはっきり見ていたが、何も注意しなかった。なぜ？",
-  "truth": "男の仕事はトラック運転手だが、そのときはトラックを運転していなかった。男は歩道を歩いていただけだったので、一方通行の規則には違反していなかった。",
+  "story": "A truck driver went the wrong way down a one-way street, against the direction of traffic. A police officer standing right beside him saw it clearly, but said nothing at all. Why?",
+  "truth": "The man is a truck driver by trade, but at that moment he was not driving his truck. He was simply walking along the sidewalk. Walking the opposite way down a one-way street is not against any rule, so the police officer had nothing to warn him about.",
   "hints": [
-   "警察官は、男のことをちゃんと見ていた。",
-   "「トラック運転手」は、男の仕事を指す。",
-   "男は、そのときトラックに乗っていたわけではない。"
+   "The police officer saw the man clearly.",
+   "“Truck driver” is the man’s job.",
+   "Was the man riding anything at that moment?"
   ]
  },
  "kamen": {
@@ -938,7 +938,7 @@
  "openwindow": {
   "title": "Open Window",
   "cat": "Classic Tales",
-  "story": "A frail, nervous man who had come to a house for rest paid a visit there. In the drawing room, a girl said to be the niece kept him company. In the evening, when he saw three men coming up from the garden, apparently returning from a hunt, he screamed and fled from the house. The three were only members of the family, and they had done nothing frightening. What happened?",
+  "story": "A nervous man who had come to the countryside for a rest cure paid a visit to a certain house. In the drawing room, a girl who said she was the niece kept him company. Toward evening, when he saw three men walking up from the garden, back from a hunt, he screamed and fled from the house. The three were only members of the family and had done nothing frightening. What happened?",
   "truth": "The girl had told the man a made-up story: three years earlier, her aunt's husband and brothers had gone hunting and died in a marsh. The aunt still believed they would come back, so every evening she opened that window and waited for them. Then the very people themselves really returned, and the man thought they were ghosts and ran away. The girl was very good at making up stories.",
   "hints": [
    "The three men were not doing anything strange.",
@@ -1499,7 +1499,7 @@
  "morinoha": {
   "title": "Hide a Leaf",
   "cat": "Classic Tales",
-  "story": "A general serving a hero in a certain country is said to have ordered a hopeless charge in a battle he should have been able to win, causing many of his own men to die and dying in the fighting himself. The general had killed one of his subordinates with his own sword the night before the battle. To hide that fact, he ordered the charge. Why would ordering a charge conceal it?",
+  "story": "A general who was a national hero is said to have ordered a hopeless charge in a battle he should have been able to win, sending many of his own men to their deaths, and to have lost his own life after that battle as well. The night before the battle, the general had killed one of his own officers with his own sword. He ordered that charge to hide what he had done. Why would ordering a charge hide it?",
   "truth": "\"If you want to hide a leaf, hide it in a forest; if you want to hide a body, hide it among a pile of bodies.\" The general started a battle that would produce many corpses so that the one corpse would not stand out, and mixed the body of the subordinate he had killed into them. (A puzzle based on G. K. Chesterton’s \"The Broken Sword\")",
   "hints": [
    "To make something less noticeable, gather many of the same thing together.",
@@ -1511,7 +1511,7 @@
   "title": "Overprepared Answer",
   "cat": "Classic Tales",
   "story": "A young man who had become a suspect in a murder case was made to take an association test. It was a test in which he had to answer at once with the first word that came to mind when a word was read aloud. The young man practiced in advance, and he answered smoothly even to words related to the case, so it seemed that the suspicion had been cleared. But then, the amateur detective who was a friend of the judge saw through him as the culprit precisely from those answers. Why was that?",
-  "truth": "The young man answered smoothly that he “knew” about the folding screen painting at the scene of the crime. But that folding screen had been placed there for the first time on the day of the crime, so there was no way the young man, who had only visited the room before the incident, could have known it. He had practiced too much and ended up answering things he should not really have known. (A puzzle based on Edogawa Ranpo’s “Psychological Test”)",
+  "truth": "The young man answered smoothly that he “knew” about the folding screen painting at the scene of the crime. But that folding screen had been put in the room only just before the crime, so the young man, who had only visited the room earlier, could not have seen it. He had practiced too much and ended up answering things he should not really have known. (A puzzle based on Edogawa Ranpo’s “Psychological Test”)",
   "hints": [
    "The young man’s answers were too smooth.",
    "He said he “knew well” about a certain object.",
@@ -1543,7 +1543,7 @@
  "tochi": {
   "title": "Land in a Day",
   "cat": "Classic Tales",
-  "story": "A village chief made a deal with a farmer who desperately wanted land. “From sunrise to sunset,” he said, “I’ll give you all the land you can walk around. But if you can’t get back to your starting point by sunset, you get no money and no land.” The farmer set off at once and walked as hard as he could. Yet by the time the sun was about to set, he had made it back to where he started. Even so, the land he ended up with was tiny. Why was that?",
+  "story": "A village chief made a deal with a farmer who desperately wanted land. “From sunrise to sunset,” he said, “I’ll give you all the land you can walk around. But if you can’t get back to your starting point by sunset, you lose your money and get no land.” The farmer set off at once and walked as hard as he could. Yet by the time the sun was about to set, he had made it back to where he started. Even so, the land he ended up with was tiny. Why was that?",
   "truth": "The farmer had become greedy and walked too far, then ran all the way back at the end. He collapsed and died at the starting point. In the end, the only land he truly needed was just enough for his grave. (Based on Tolstoy’s \"How Much Land Does a Man Need?\")",
   "hints": [
    "The farmer did make it back in time.",
