@@ -18,7 +18,7 @@ const ASK = [
 ];
 const JUDGE = [
   ["kinyobi", "en", "Friday was the name of his horse.", "correct"], ["kinyobi", "en", "He arrived on a Friday and left the next Friday.", "wrong"],
-  ["geka", "zh", "外科医生是孩子的母亲。", "correct"], ["mienai", "zh", "凶手是警察。", "wrong"],
+  ["geka", "zh", "外科医生是孩子的母亲，看到受重伤的孩子太慌乱，手发抖，没法手术。", "correct"], ["geka", "en", "The surgeon was his mother.", "close"], ["mienai", "zh", "凶手是警察。", "wrong"],
 ];
 async function chat(user) {
   for (let i = 0; i < 4; i++) {
@@ -31,7 +31,7 @@ async function chat(user) {
 }
 let ok = 0, n = 0;
 for (const [id, lang, q, exp] of ASK) { const r = await chat(withLang(prompts.ask(P(id), { q, log: [] }), { lang })); n++; if (r.a === exp) ok++; console.log(r.a === exp ? "OK " : "NG ", lang, id, q, "→", r.a, r.note || ""); }
-for (const [id, lang, a, exp] of JUDGE) { const r = await chat(withLang(prompts.judge(P(id), { answer: a, log: [] }), { lang })); n++; const good = r.r === exp || (exp === "wrong" && r.r === "close"); if (good) ok++; console.log(good ? "OK " : "NG ", lang, id, a, "→", r.r, r.comment || ""); }
+for (const [id, lang, a, exp] of JUDGE) { const r = await chat(withLang(prompts.judge(P(id), { answer: a, log: [] }), { lang })); n++; const good = r.r === exp || (exp === "wrong" && r.r === "close") || (exp === "close" && r.r === "correct"); if (good) ok++; console.log(good ? "OK " : "NG ", lang, id, a, "→", r.r, r.comment || ""); }
 { const r = await chat(withLang(prompts.hint(P("geka"), { log: [], hints: [] }), { lang: "en" })); console.log("HINT en:", r.hint); }
 { const r = await chat(withLang(prompts.hint(P("geka"), { log: [], hints: [] }), { lang: "zh" })); console.log("HINT zh:", r.hint); }
 console.log(`SUMMARY ${ok}/${n}`);

@@ -123,12 +123,12 @@
  "geka": {
   "title": "Can't Operate",
   "cat": "Family Mysteries",
-  "story": "A father and son were in a car accident. The father died at the scene, and the son was taken to the hospital. When the surgeon entered the operating room and saw the boy, the surgeon said, “I can’t operate on him because this child is my son.” How can that be?",
-  "truth": "The surgeon was the boy’s mother. The father died in the accident, and the surgeon saw her own child, so she could not perform surgery on a family member. If you assume that a surgeon is male, the answer becomes hard to see.",
+  "story": "A father and his son were in a car accident. The father died at the scene, and the son was rushed to the hospital. The surgeon walked into the operating room, looked at the boy, and said, \"I can't operate on this child.\" What happened?",
+  "truth": "The surgeon was the boy's mother. She had just lost her husband in the accident, and now her own child lay in front of her, badly hurt and suffering. She was so shaken that she couldn't concentrate, her hands started to tremble, and she couldn't perform the surgery. If you assume a surgeon must be a man, it's hard to see that she was his mother.",
   "hints": [
-   "The father who died was not the surgeon.",
-   "Do you have any assumption about the surgeon?",
-   "Besides his father, this boy has another parent."
+   "The surgeon knew the boy very well.",
+   "Are you assuming the surgeon is a man?",
+   "It wasn't a rule or a lack of skill that stopped the surgery. It was her feelings."
   ]
  },
  "kuro": {
