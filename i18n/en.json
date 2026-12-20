@@ -1199,15 +1199,15 @@
    "What he wanted to protect was something in his fields."
   ]
  },
- "elevator": {
-  "title": "The 7th-Floor Boy",
+ "jaguchi": {
+  "title": "The Running Tap",
   "cat": "House Mysteries",
-  "story": "A boy lives on the 10th floor. In the morning, he takes the elevator from his home on the 10th floor down to the 1st floor. But on the way back, he rides the elevator only up to the 7th floor and walks the rest of the way upstairs. However, on rainy days, and when he is with someone, he rides all the way up to the 10th floor. Why is that?",
-  "truth": "The boy is short, and he can only reach the elevator buttons up to the 7th floor. On rainy days, he can press the 10th-floor button with the tip of his umbrella. When he is with someone, that person can press it for him.",
+  "story": "In a snowy region, one family does something odd on the coldest nights of winter. Before going to bed, they open the kitchen tap just a little and leave a thin trickle of water running until morning. They are thrifty people who worry about their water bill. So why do they do it?",
+  "truth": "On very cold nights, the water inside the pipes can freeze. Then no water comes out in the morning, and the pipes can even burst. Keeping a little water flowing keeps the water in the pipes moving, so it is much less likely to freeze. One night of water costs far less than repairing burst pipes.",
   "hints": [
-   "The elevator works fine all the way to the 10th floor.",
-   "On rainy days, the boy is carrying something long.",
-   "Think about how high the boy can reach."
+   "The house is in a cold, snowy region.",
+   "They leave the water running only on the coldest nights.",
+   "Which freezes more easily: still water or moving water?"
   ]
  },
  "rousoku": {
@@ -1287,15 +1287,15 @@
    "In some countries, there is a device used only during the summer."
   ]
  },
- "yubune": {
-  "title": "Great Bath Discovery",
+ "nezumi": {
+  "title": "The Rat Tails",
   "cat": "Records of the Past",
-  "story": "Long ago, a certain king suspected that the crown made for him by a goldsmith might have silver mixed into it. A scholar was ordered to investigate without destroying the crown and spent days agonizing over it. One day, the moment the scholar stepped into a bath, he shouted, “I’ve got it!” and ran out into town naked. What did the scholar realize?",
-  "truth": "The scholar realized that when he got into the bathtub, the amount of water that overflowed depended on the volume of the part of his body that was submerged. The same principle could be used to compare a crown and an equal-weight piece of pure gold: if the crown contained silver, it would be larger for the same weight, and would displace more water. By comparing the overflow, he could tell whether silver had been mixed into the crown.",
+  "story": "More than a hundred years ago, a colonial city was overrun by rats, and people feared the spread of disease. The authorities announced: \"Bring us a rat's tail as proof that you killed a rat, and we will pay you for each one.\" Thousands of tails came in every day, and the money was paid as promised. Yet the number of rats in the city did not go down at all. Why?",
+  "truth": "This happened in 1902 in Hanoi, Vietnam, then ruled by France. Instead of killing the rats, people cut off only their tails and let them go. The released rats went on breeding, and their babies' tails could be turned in for money too. Some people even started raising rats outside the city. Because of the reward, the rats were actually being protected.",
   "hints": [
-   "What the scholar suddenly understood happened when he got into the bathtub.",
-   "What determines how much water overflows from a bathtub?",
-   "Even at the same weight, gold and silver are different sizes."
+   "What part of the rat do people hand in for money?",
+   "A rat does not die when its tail is cut off.",
+   "More rats means more tails to sell."
   ]
  },
  "choco": {

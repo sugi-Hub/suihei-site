@@ -1407,16 +1407,16 @@
    "note": ""
   }
  },
- "elevator": {
+ "jaguchi": {
   "en": {
    "verdict": "ok",
    "problems": [],
-   "note": ""
+   "note": "手動で作成・確認"
   },
   "zh": {
    "verdict": "ok",
    "problems": [],
-   "note": ""
+   "note": "手動で作成・確認"
   }
  },
  "rousoku": {
@@ -1503,23 +1503,16 @@
    "note": "原题涉及“夏令时”这一国际通行制度，可直接对应为简体中文中的“夏令时”，无需改写。"
   }
  },
- "yubune": {
-  "zh": {
-   "verdict": "fix",
-   "problems": [
-    "「冲出了城」やや不自然で意味が強すぎる。",
-    "全体は通るが、表現を少し自然にするとよい。"
-   ],
-   "note": ""
-  },
+ "nezumi": {
   "en": {
-   "verdict": "fix",
-   "problems": [
-    "「An scholar」は不自然で誤り",
-    "truthの「体の分だけお湯があふれる」が不自然",
-    "『同じ重さの純金と王冠』の比較がやや曖昧"
-   ],
-   "note": ""
+   "verdict": "ok",
+   "problems": [],
+   "note": "手動で作成・確認"
+  },
+  "zh": {
+   "verdict": "ok",
+   "problems": [],
+   "note": "手動で作成・確認"
   }
  },
  "monalisa": {

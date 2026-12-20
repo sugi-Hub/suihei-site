@@ -10,11 +10,11 @@ const ASK = [
   ["umigame", "en", "Did the man eat human flesh in the past?", "yes"], ["umigame", "en", "Was the soup poisoned?", "no"], ["umigame", "en", "Was the restaurant expensive?", "irrelevant"],
   ["kinyobi", "en", "Is Friday the name of an animal?", "yes"], ["kinyobi", "en", "Did he stay more than a week?", "no"],
   ["geka", "en", "Is the surgeon the boy's mother?", "yes"], ["geka", "en", "Is the surgeon a man?", "no"],
-  ["elevator", "en", "Is the boy short?", "yes"], ["elevator", "en", "Does he have a friend on the 7th floor?", "no"],
+  ["amanohi", "en", "Is the man short?", "yes"], ["amanohi", "en", "Does he have business on the 7th floor?", "no"],
   ["mienai", "en", "Was the killer the mailman?", "yes"], ["mienai", "en", "Did the watchmen lie?", "no"],
   ["umigame", "zh", "那个男人以前吃过人肉吗？", "yes"], ["umigame", "zh", "汤里有毒吗？", "no"], ["umigame", "zh", "餐厅很贵吗？", "irrelevant"],
   ["kinyobi", "zh", "星期五是动物的名字吗？", "yes"], ["geka", "zh", "外科医生是男孩的妈妈吗？", "yes"], ["geka", "zh", "外科医生是男的吗？", "no"],
-  ["elevator", "zh", "男孩个子矮吗？", "yes"], ["mienai", "zh", "凶手是邮递员吗？", "yes"], ["mienai", "zh", "看守们说谎了吗？", "no"],
+  ["amanohi", "zh", "那个男人个子矮吗？", "yes"], ["mienai", "zh", "凶手是邮递员吗？", "yes"], ["mienai", "zh", "看守们说谎了吗？", "no"],
 ];
 const JUDGE = [
   ["kinyobi", "en", "Friday was the name of his horse.", "correct"], ["kinyobi", "en", "He arrived on a Friday and left the next Friday.", "wrong"],
