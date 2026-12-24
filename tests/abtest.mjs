@@ -2,7 +2,7 @@
 // 本番の worker.js の問題文（プロンプト）とAPIの呼び方をそのまま使う。
 import fs from "node:fs";
 const src = fs.readFileSync(new URL("../worker.js", import.meta.url), "utf8");
-fs.writeFileSync(new URL("./_worker_test.mjs", import.meta.url), src.replace(/from "\.\/(puzzles|qcheck)\.js"/g, 'from "../$1.js"') + "\nexport { prompts, SYSTEM };\n");
+fs.writeFileSync(new URL("./_worker_test.mjs", import.meta.url), src.replace(/from "\.\//g, 'from "../') + "\nexport { prompts, SYSTEM };\n");
 const { prompts, SYSTEM } = await import("./_worker_test.mjs");
 const { PUZZLES } = await import("../puzzles.js");
 const cases = JSON.parse(fs.readFileSync(new URL("./cases.json", import.meta.url), "utf8"));

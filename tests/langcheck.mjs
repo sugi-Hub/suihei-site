@@ -1,7 +1,7 @@
 // 英語・中国語で遊んだときのAIの答えを確かめる（問題データは日本語のまま、質問と返答だけ外国語）
 import fs from "node:fs";
 const src = fs.readFileSync(new URL("../worker.js", import.meta.url), "utf8");
-fs.writeFileSync(new URL("./_worker_lang.mjs", import.meta.url), src.replace(/from "\.\/(puzzles|qcheck|posts|pages)\.js"/g, 'from "../$1.js"') + "\nexport { prompts, SYSTEM, withLang };\n");
+fs.writeFileSync(new URL("./_worker_lang.mjs", import.meta.url), src.replace(/from "\.\//g, 'from "../') + "\nexport { prompts, SYSTEM, withLang };\n");
 const { prompts, SYSTEM, withLang } = await import("./_worker_lang.mjs");
 const { PUZZLES } = await import("../puzzles.js");
 const KEY = process.env.OPENAI_API_KEY, MODEL = process.env.MODEL || "gpt-5.4-mini";

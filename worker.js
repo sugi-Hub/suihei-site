@@ -8,6 +8,10 @@ import { PUZZLES } from "./puzzles.js";
 import { openQuestion, OPEN_Q } from "./qcheck.js";
 import { Posts, handlePosts, getUgcPuzzle, sharePage } from "./posts.js";
 import { puzzleList, puzzlePage, sitemap } from "./pages.js";
+import { leakedWords, SAFE_COMMENT } from "./leak.js";
+import EN from "./i18n/en.json" with { type: "json" };
+import ZH from "./i18n/zh.json" with { type: "json" };
+const TR = { en: EN, zh: ZH };
 export { Posts };
 const OFFICIAL_IDS = new Set(PUZZLES.map((p) => p.id));  // 問題データは puzzles.js の1か所だけ（公開時に自動でまとめられる）
 
@@ -113,6 +117,8 @@ ${p.key.map((k, j) => `${j + 1}. ${k}`).join("\n")}
 ・要点の一部だけ合っている、または方向は合っているが核心が欠けていれば close。
 ・それ以外は wrong。真相と矛盾する内容が中心なら wrong。
 ・comment は20〜40字。correct ならねぎらい、close / wrong なら真相を明かさずに何が足りないかの方向だけ示す。
+・close / wrong の comment には、真相や要点にしか出てこない言葉（人物の正体・物の名前・原因・仕掛けなど）や、その言いかえ・連想させる言葉を書かない。使ってよいのは、状況文とプレイヤーの解答にすでに出ている言葉と、「理由」「人物の正体」「なぜそうしたか」のような抽象的な言い方だけ。
+　悪い例（答えがばれる）：「凍結を防ぐ理由です」「母親だという点が抜けています」／良い例：「なぜそうするのか、理由をもう一歩」「人物の正体に目を向けてみて」
 出力はJSONのみ：{"r":"correct|close|wrong","comment":"..."}
 
 プレイヤーの解答：《${b.answer}》`,
@@ -131,16 +137,30 @@ const SYSTEM = "あなたは日本語の水平思考クイズの出題者です�
 
 function parseJSON(text) {
   const m = String(text || "").match(/\{[\s\S]*\}/);
-  if (!m) { console.error("No JSON in reply", String(text).slice(0, 300)); const e = new Error("parse"); e.status = 502; e.code = "upstream"; throw e; }
-  try { return JSON.parse(m[0]); } catch { const e = new Error("parse"); e.status = 502; e.code = "upstream"; throw e; }
+  if (!m) { console.error("No JSON in reply", String(text).slice(0, 300)); const e = new Error("parse"); e.status = 502; e.code = "upstream"; e.retry = true; throw e; }
+  try { return JSON.parse(m[0]); } catch { const e = new Error("parse"); e.status = 502; e.code = "upstream"; e.retry = true; throw e; }
 }
 function upstreamError(status, detail, who) {
   console.error(who + " API error", status, String(detail).slice(0, 500));
   const e = new Error("upstream");
   e.status = status === 429 ? 429 : 502;
   e.code = status === 429 ? "rate_limited" : "upstream";
+  e.retry = status >= 500;  // 相手側の一時的な不調なら、もう一度だけ試す
   return e;
 }
+
+/* AIへの問い合わせが一時的に失敗したとき（通信エラー・相手側の5xx・返事が読めない）に、少し待って1回だけやり直す */
+async function retryOnce(fn) {
+  try { return await fn(); }
+  catch (e) {
+    const transient = e && (e.retry || e.name === "TypeError" || !e.code);
+    if (!transient) throw e;
+    console.error("AI call failed, retrying once", e && e.message);
+    await new Promise((r) => setTimeout(r, 700));
+    return await fn();
+  }
+}
+const callAI = (provider, env, model, prompt) => retryOnce(() => (provider === "openai" ? callOpenAI : callClaude)(env, model, prompt));
 
 /* OpenAI（Chat Completions）。推論の深さやJSON指定に未対応のモデルなら、外して1回だけ再試行 */
 async function callOpenAI(env, model, prompt) {
@@ -270,8 +290,7 @@ async function onRequestPost({ request, env }) {
     }
   }
   try {
-    const call = provider === "openai" ? callOpenAI : callClaude;
-    const r = await call(env, model, withLang(prompts[kind](p, b), b));
+    const r = await callAI(provider, env, model, withLang(prompts[kind](p, b), b));
     if (kind === "ask") {
       let a = String(r.a || "").toLowerCase();
       a = ["yes", "no", "irrelevant", "invalid"].includes(a) ? a : "irrelevant";
@@ -283,8 +302,17 @@ async function onRequestPost({ request, env }) {
     if (kind === "hint") {
       return json({ hint: str(r.hint, 80) || p.hints[Math.min(b.hints.length, p.hints.length - 1)] });
     }
-    const v = String(r.r || "").toLowerCase();
-    return json({ r: ["correct", "close", "wrong"].includes(v) ? v : "wrong", comment: str(r.comment, 80) });
+    const v0 = String(r.r || "").toLowerCase(), v = ["correct", "close", "wrong"].includes(v0) ? v0 : "wrong";
+    let comment = str(r.comment, 80);
+    // 不正解・惜しいときのコメントが真相をばらしていたら、答えに触れない決まり文句に差しかえる
+    if (v !== "correct" && comment) {
+      const t = TR[b.lang] && TR[b.lang][p.id];
+      const secret = t ? t.truth : p.truth + " " + p.key.join(" ");
+      const safe = [t ? t.title + " " + t.story : p.title + " " + p.story, b.answer, ...b.log.map((l) => l.q)].join(" ");
+      const leak = leakedWords(comment, b.lang, secret, safe);
+      if (leak.length) { console.log("judge comment replaced", p.id, b.lang, leak.join(","), comment); comment = (SAFE_COMMENT[b.lang] || SAFE_COMMENT.ja)[v]; }
+    }
+    return json({ r: v, comment });
   } catch (e) {
     await refund();
     return json({ error: e.code || "upstream" }, e.status || 502);
@@ -297,7 +325,7 @@ async function reviewCall(env, prompt) {
   const provider = (env.AI_PROVIDER || (env.OPENAI_API_KEY ? "openai" : "anthropic")).toLowerCase();
   if (provider === "openai" ? !env.OPENAI_API_KEY : !env.ANTHROPIC_API_KEY) throw new Error("not_configured");
   const model = env.MODEL_JUDGE || (provider === "openai" ? "gpt-5.4-mini" : "claude-sonnet-5-5");
-  return (provider === "openai" ? callOpenAI : callClaude)(env, model, prompt);
+  return callAI(provider, env, model, prompt);
 }
 
 /* ===== 質問回数の上限（ヒント・解答は数えない） =====
